@@ -41,6 +41,7 @@
 <link rel="apple-touch-icon" href="images/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="공인노무사">
+<style>#keyword-search,#subject-grid{scroll-margin-top:90px}#kw-results summary{cursor:pointer;font-weight:650}#kw-results[open] summary{margin-bottom:12px}</style>
 </head>
 <body>
 <script src="data/problems.js"></script>
@@ -53,25 +54,19 @@
  <p>공인노무사 1차 6개 과목과 핵심 키워드로 집중 학습하세요. 아래 검색창에서 원하는 키워드를 찾을 수 있습니다.</p>
  </div>
 
- <section class="section-title"><span class="tag">과목별</span>과목을 선택하여 풀이 시작</section>
- <div class="grid cols-3" id="subject-grid"></div>
-
- <section class="section-title"><span class="tag green">고빈도 키워드 풀이</span>과목별 상위 20 · 키워드 클릭 시 관련 문제 바로 풀기</section>
- <div id="subject-keywords"></div>
-
- <section class="section-title"><span class="tag">전체 키워드</span>검색 · 출제빈도 순</section>
+ <section class="section-title" id="keyword-search"><span class="tag">전체 키워드</span>검색 · 출제빈도 순</section>
 
  <div class="filter-bar">
- <label>검색:</label>
+ <label for="kw-search">검색</label>
  <input type="text" class="search" id="kw-search" list="kw-suggest" autocomplete="off"
- placeholder="예: 안전보건관리책임자, 위험성평가, 하인리히... (자동완성 지원)" style="max-width:380px">
+ placeholder="예: 노동조합, 단체협약, 채무" style="max-width:380px">
  <datalist id="kw-suggest"></datalist>
- <label>정렬:</label>
+ <label for="kw-sort">정렬</label>
  <select class="select" id="kw-sort">
  <option value="freq">출제빈도 높은 순</option>
  <option value="name">가나다 순</option>
  </select>
- <label>최소 출제:</label>
+ <label for="kw-min">최소 출제</label>
  <select class="select" id="kw-min">
  <option value="1">1회 이상</option>
  <option value="3" selected>3회 이상</option>
@@ -80,9 +75,15 @@
  </select>
  </div>
 
- <div class="card">
+ <details class="card" id="kw-results"><summary>키워드 목록 보기</summary>
  <div class="kw-cloud" id="kw-cloud"></div>
- </div>
+ </details>
+ <section class="section-title"><span class="tag">과목별</span>과목을 선택하여 풀이 시작</section>
+ <div class="grid cols-3" id="subject-grid"></div>
+
+ <section class="section-title"><span class="tag green">고빈도 키워드 풀이</span>과목별 상위 20 · 키워드 클릭 시 관련 문제 바로 풀기</section>
+ <div id="subject-keywords"></div>
+
 </main>
 
 <script>
@@ -210,7 +211,10 @@ function renderCloud(){
  </a>`;
  }).join('');
 }
-document.getElementById('kw-search').addEventListener('input', renderCloud);
+document.getElementById('kw-search').addEventListener('input', () => {
+ document.getElementById('kw-results').open = true;
+ renderCloud();
+});
 document.getElementById('kw-sort').addEventListener('change', renderCloud);
 document.getElementById('kw-min').addEventListener('change', renderCloud);
 renderCloud();

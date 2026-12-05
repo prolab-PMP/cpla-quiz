@@ -322,15 +322,16 @@ body.cv-b .cvf .top h3{word-break:keep-all}body.cv-b .cvf .top h3.long{font-size
 .pt small{font:600 12px var(--font-fig);letter-spacing:.08em;color:var(--color-accent)}.pt b{font:700 22px var(--font-display);color:var(--color-ink);letter-spacing:-.02em}.pt span{font-size:15px}.pt em{font-style:normal;font-size:13px;color:var(--color-muted)}
 .plan .p.sm{font:600 20px var(--font-body);margin:14px 0 8px}
 .pb{display:flex;flex-wrap:wrap;gap:8px}
-@media(max-width:860px){.pts{grid-template-columns:minmax(0,1fr)}.brand .bx{display:none}}
+@media(max-width:860px){.pts{grid-template-columns:minmax(0,1fr)}.brand .bx{display:inline;font-size:12px}}
 @media(max-width:860px){.nav .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:0;row-gap:6px}.nav ul{display:flex;order:3;flex:0 0 100%;overflow-x:auto;gap:16px;padding:6px 0 10px;scrollbar-width:none;white-space:nowrap}.nav ul::-webkit-scrollbar{display:none}}
 .plan .mail{margin:14px 0 0;font-size:13px;color:var(--color-muted)}.plan .mail a{color:var(--color-ink);word-break:break-all}
 </style>
+<link rel="stylesheet" href="css/photo-books.css">
 </head>
 <body class="th-navy cv-a">
 <header class="nav"><div class="wrap"><a class="brand" href="/">wayexam <small class="bx">공인노무사</small></a><ul><li><a href="subjects.html">과목·키워드</a></li><li><a href="years.html">연도별</a></li><li><a href="exam2.html">2차 논술</a></li><li><a href="dashboard2.html">2차 분석</a></li><li><a href="interview.html">3차 면접</a></li><li><a href="dashboard.html">학습통계</a></li></ul><div class="act"><a class="btn" id="nav-login" href="login.html">로그인</a></div></div></header>
 <main>
-<section class="hero"><div class="wrap"><div><h1>많이 나온 것부터,<br>취약 키워드만 다시</h1><p>공인노무사 1차 14개년 기출을 출제 빈도순으로 풉니다.</p><div class="acts"><a class="btn btn--p" id="cta-main" href="exam.html?mode=subject&amp;subject=%EB%85%B8%EB%8F%99%EB%B2%951">지금 바로 풀기</a><a class="btn" id="cta-sub" href="signup.html">무료 회원가입</a></div><div class="qk"><a href="exam.html?mode=year&amp;year=2026">2026년 최신 기출</a><a href="exam.html?mode=year&amp;year=2026&amp;exam=1">실전 모의고사</a><a href="years.html">연도별 회차표</a><a href="subjects.html">키워드로 찾기</a><a href="exam.html?wrong=1">오답노트</a></div></div>
+<section class="hero"><div class="wrap"><div><h1>많이 나온 것부터,<br>취약 키워드만 다시</h1><p>공인노무사 1차 14개년 기출을 출제 빈도순으로 풉니다.</p><div class="acts"><a class="btn btn--p" id="cta-main" href="exam.html?mode=subject&amp;subject=%EB%85%B8%EB%8F%99%EB%B2%951">노동법Ⅰ 바로 풀기</a><a class="btn" href="subjects.html#subject-grid">다른 과목 선택</a><a class="btn" id="cta-sub" href="signup.html">무료 회원가입</a></div><div class="qk"><a href="exam.html?mode=year&amp;year=2026">2026년 최신 기출</a><a href="exam.html?mode=year&amp;year=2026&amp;exam=1">실전 모의고사</a><a href="years.html">연도별 회차표</a><a href="subjects.html#keyword-search">키워드로 찾기</a><a href="exam.html?wrong=1">오답노트</a></div></div>
 <div class="stat"><div class="st-h"><h2>내 학습 현황</h2><span class="st-tag">예시 화면</span></div>
 <div class="sl" role="tablist" aria-label="구분"><button type="button" role="tab" data-i="0" class=on>전체</button><button type="button" role="tab" data-i="1">노동법Ⅰ</button><button type="button" role="tab" data-i="2">노동법Ⅱ</button><button type="button" role="tab" data-i="3">민법</button><button type="button" role="tab" data-i="4">사회보험법</button><button type="button" role="tab" data-i="5">경영학</button><button type="button" role="tab" data-i="6">경제학</button></div>
 <div class="st-top"><div class="ringw"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="rg"/><circle cx="60" cy="60" r="50" class="rf" id="st-ring"/></svg><div class="ring-n"><b id="st-pct">64</b><small>% 진도</small></div></div>
