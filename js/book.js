@@ -2,7 +2,7 @@
 const row=document.getElementById('row1'),cs=document.getElementById('case'),sp=document.getElementById('spread'),cf=document.getElementById('cf'),cb=document.getElementById('cb'),pR=document.getElementById('pR');
 const lt=c=>{const h=c.replace('#','');const r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);return (r*.299+g*.587+b*.114)>170};
 const sc=n>6?1:1.15;const H=(mob?[92,86,96,88,84,94,90,92]:[128,118,134,122,114,130,120,126]),W=(mob?[24,23,25,24,23,25,24,24]:[42,40,44,41,40,43,41,42]).map(x=>Math.round(x*sc));
-const jackets = ['navy', 'petrol', 'umber'];
+const jackets = ['sky', 'mint', 'apricot'];
 const jacket = i => jackets[i % jackets.length];
 row.innerHTML = B.map((b,i) => `<button class="bk2 photo-spine" data-i="${i}" style="--spine:url('images/wayexam-book-${jacket(i)}-spine.webp');--h:${H[i%8]}px;--w:${W[i%8]}px" aria-label="${DN(b)} 펼치기"><span>${b.sh}</span></button>`).join('');
 const enc=encodeURIComponent,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
