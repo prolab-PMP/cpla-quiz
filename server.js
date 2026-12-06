@@ -632,6 +632,35 @@ app.get('/api/problems', (req, res) => {
   res.json({ problems: availableProblems(req), allowedKeywords: null, user: accessInfo(req),
     totalCount: ALL_PROBLEMS.length, fullSubjectKeywords: scope.full ? ALL_KEYWORDS : RECENT_KEYWORDS, scope });
 });
+function progressFrames(problems, attempts, now = Date.now()) {
+  const frames = new Map();
+  const makeFrame = name => ({ name, total: 0, solved: 0, correct: 0, week: Array(7).fill(0) });
+  const all = makeFrame('전체');
+  const day = 86400000;
+  const koreaDay = timestamp => Math.floor((timestamp + 9 * 3600000) / day);
+  const today = koreaDay(now);
+  for (const problem of problems) {
+    if (!frames.has(problem.subject)) frames.set(problem.subject, makeFrame(problem.subject));
+    const subject = frames.get(problem.subject);
+    all.total++;
+    subject.total++;
+    const attempt = attempts[problem.key];
+    if (!attempt) continue;
+    subject.solved++;
+    all.solved++;
+    if (attempt.correct) {
+      subject.correct++;
+      all.correct++;
+    }
+    const age = today - koreaDay(Number(attempt.ts));
+    if (age >= 0 && age < 7) {
+      all.week[6 - age]++;
+      subject.week[6 - age]++;
+    }
+  }
+  return [all, ...frames.values()];
+}
+
 app.get('/api/study-overview', async (req, res) => {
   res.set('Cache-Control', 'private, no-store');
   const scope = studyScope(req);
@@ -639,7 +668,8 @@ app.get('/api/study-overview', async (req, res) => {
   try {
     const attempts = req.user ? (await db.getUserState(req.user.id)).attempts : null;
     const solved = attempts && available.map(p => attempts[p.key]).filter(Boolean);
-    res.json({ scope, years: YEARS_INDEX, total: available.length,
+    const frames = scope.full ? progressFrames(available, attempts || {}) : undefined;
+    res.json({ scope, years: YEARS_INDEX, total: available.length, progressFrames: frames,
       keys: req.user ? undefined : available.map(p => p.key),
       solved: solved ? solved.length : null, correct: solved ? solved.filter(a => a.correct).length : null });
   } catch (error) { res.status(503).json({ error: '학습현황을 불러오지 못했습니다.' }); }

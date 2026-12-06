@@ -367,18 +367,59 @@ body.th-white .nav{background:#fffefaeb}
 .liquid-book .book-symbol{isolation:isolate;mix-blend-mode:normal;mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 49%,transparent 96%);-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 49%,transparent 96%)}
 @media(max-width:700px){.preview-trend .preview-bars{display:flex}}
 
+</style><style>
+/* Horizontally scrollable choices share the same baseline at every width. */
+.hero .hero-actions{grid-column:1 / -1;min-width:0;max-width:100%;display:flex;align-items:center;flex-wrap:nowrap;gap:7px;overflow-x:auto;padding:4px 1px 8px;scroll-padding:4px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#a4bbc060 transparent;-webkit-overflow-scrolling:touch}
+.hero .hero-actions .acts,.hero .hero-actions .qk{flex:0 0 auto;display:flex;align-items:center;flex-flow:row nowrap;gap:7px;margin:0}
+.hero .hero-actions a{flex:none;white-space:nowrap;scroll-snap-align:start}
+.hero .wrap{grid-template-areas:"copy preview" "actions actions"}
+.liquid-nav,.thsw,.thsw .g{flex-wrap:nowrap;white-space:nowrap}
+.thsw{max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:thin}
+.thsw>*{flex:none}
+.progress-preview{gap:8px}
+.progress-preview .preview-body{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
+.progress-preview .preview-trend{min-width:0;width:100%}
+.progress-preview .preview-trend b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.4}
+.progress-preview .preview-trend small{display:block;font-size:10px;color:#536a73;line-height:1.2}
+.progress-preview .preview-bars{height:28px;margin:5px 0;background:linear-gradient(to top,#cddddd 1px,transparent 1px);border-radius:1px}
+.progress-preview .preview-records{display:flex;gap:14px;align-items:baseline;color:#234558}.progress-preview .preview-records>span{display:flex;gap:4px;align-items:baseline}.progress-preview .preview-records small{font-size:11px;line-height:1.25}.progress-preview .preview-records b{font-size:14px;line-height:1.25;font-variant-numeric:tabular-nums}
+.liquid-rail{padding-top:24px;padding-bottom:14px;gap:clamp(9px,2vw,24px)}
+.liquid-book{perspective:680px;filter:none;overflow:visible;isolation:isolate;transform:none;aspect-ratio: .72}
+.liquid-book:hover,.liquid-book:focus-visible{transform:none}
+.liquid-book .book-volume{position:absolute;inset:3% 7% 4% 4%;display:block;transform-style:preserve-3d;transform:rotateY(-21deg) rotateX(3deg) rotateZ(-2deg);transform-origin:center;transition:transform .28s ease}
+.liquid-book[aria-pressed="true"] .book-volume,.liquid-book:hover .book-volume,.liquid-book:focus-visible .book-volume{transform:translateY(-3px) rotateY(-15deg) rotateX(3deg) rotateZ(-1deg)}
+.liquid-book .book-face{position:absolute;inset:0;border-radius:2px 4px 4px 2px;background:var(--jacket-color);box-shadow:inset 2px 0 2px #ffffff6e,inset -1px -1px 1px #1a334955;overflow:hidden;transform:translateZ(1px)}
+.liquid-book .book-face img{clip-path:none;left:-9%;top:-4%;width:116%;height:109%;max-width:none;border:0;object-fit:fill}
+.liquid-book .book-face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#153a531b,transparent 4%,#17282625 6%,#ffffff40 7%,transparent 10%)}
+.liquid-book .book-volume::before{content:"";position:absolute;top:1.6%;left:99%;width:9%;height:97%;background:repeating-linear-gradient(90deg,#e5decd 0 1px,#fff8e8 1px 2px,#f4eddc 2px 3px);transform-origin:left;transform:skewY(-15deg);border:1px solid #a49c87;border-left:0;border-radius:0 2px 3px 0;box-shadow:2px 1px 0 var(--jacket-color)}
+.liquid-book .book-volume::after{content:"";position:absolute;top:0;left:1%;width:99%;height:2.4%;background:linear-gradient(#faf7ec,#d9d2be);transform-origin:left bottom;transform:translateY(-76%) skewX(-61deg);border-top:1px solid var(--jacket-color)}
+.liquid-book::before{content:"";position:absolute;left:7%;right:0;bottom:2%;height:9%;border-radius:50%;background:#30455045;filter:blur(4px);transform:skewX(-18deg)}
+.liquid-book .book-title{top:15%;left:13%;right:8%;font-size:clamp(12px,1.4vw,20px);z-index:1}
+.liquid-book .book-symbol{left:23%;top:44%;width:56%;aspect-ratio:1;display:block;background-image:url('images/wayexam-subject-marks.webp');background-size:500% 200%;background-position:var(--sx) var(--sy);background-repeat:no-repeat;mix-blend-mode:normal;mask-image:none;-webkit-mask-image:none;pointer-events:none;z-index:1}
+@media(max-width:700px){
+ .hero .hero-actions,.hero .hero-actions .acts,.hero .hero-actions .qk{gap:5px}
+ .hero .hero-actions .acts a{font-size:12px;min-height:38px;padding:7px 10px}
+ .hero .hero-actions .qk a{min-height:34px;display:inline-flex;align-items:center}
+ .progress-preview .preview-body{grid-template-columns:minmax(0,1fr);gap:5px;justify-items:center}
+ .progress-preview .preview-trend{width:100%}.progress-preview .preview-trend b{display:block;font-size:10px;line-height:1.3;color:#345460}
+ .progress-preview .preview-trend small{font-size:9px}
+ .progress-preview .preview-bars{height:18px;margin:3px 0}
+ .progress-preview .preview-records{gap:6px;justify-content:space-between}.progress-preview .preview-records>span{display:grid;gap:1px}.progress-preview .preview-records small{font-size:9px}.progress-preview .preview-records b{font-size:12px}
+ .liquid-book{flex-basis:calc((100% - 20px)/3)}.liquid-rail{gap:10px}.liquid-book .book-title{font-size:clamp(11px,3vw,17px)}
+}
+@media(prefers-reduced-motion:reduce){.liquid-book .book-volume,.progress-preview .preview-bars i,.progress-preview .rf{transition:none}}
 </style></head>
 <body class="th-navy cv-a">
 <header class="nav"><div class="wrap"><a class="brand" href="/">wayexam <small class="bx">공인노무사</small></a><ul><li><a href="subjects.html">과목·키워드</a></li><li><a href="years.html">연도별</a></li><li><a href="exam2.html">2차 논술</a></li><li><a href="dashboard2.html">2차 분석</a></li><li><a href="interview.html">3차 면접</a></li><li><a href="dashboard.html">학습현황</a></li></ul><div class="act"><a class="btn" id="nav-login" href="login.html">로그인</a></div></div></header>
 <main>
 <section class="hero"><div class="wrap"><div class="hero-copy"><h1><span>고빈도 출제 키워드 기반,</span> <span>취약분야 분석 및 오답노트로 한방에 합격.</span></h1><p>공인노무사 1차 14개년 기출을 출제 빈도순으로 풉니다.</p></div><a id="progress-preview" class="progress-preview" href="dashboard.html"><span class="preview-head"><strong id="preview-label">학습현황</strong><small id="preview-tag"></small></span>
  <span class="preview-body"><span class="preview-wheel"><svg viewBox="0 0 120 120" class="ring" aria-hidden="true"><circle cx="60" cy="60" r="50" class="rg"/><circle cx="60" cy="60" r="50" class="rf" id="preview-ring" style="--r:0"/></svg><span class="ring-n"><b id="preview-percent">—</b><small>진도</small></span></span>
- <span class="preview-trend" id="preview-demo" hidden><b id="preview-subject"></b><span class="preview-bars" id="preview-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span>최근 7일 풀이</span></span>
- <span class="preview-records" id="preview-live" hidden><span><small>푼 문제</small><b id="preview-solved"></b></span><span><small>정답률</small><b id="preview-accuracy"></b></span></span></span>
- <span class="preview-link">학습현황 보기 ↗</span></a><div class="hero-actions"><div class="acts"><a class="btn btn--p" id="cta-main" href="exam.html?mode=subject&amp;subject=%EB%85%B8%EB%8F%99%EB%B2%951">노동법Ⅰ 바로 풀기</a><a class="btn" href="subjects.html#subject-grid">다른 과목 선택</a><a class="wx-buy" href="#membership">3개월 이용권 구매</a></div><div class="qk"><a href="exam.html?mode=year&amp;year=2026">2026년 최신 기출</a><a href="#mock">기출 조합 모의고사</a><a href="#yearbook">기출 연감</a><a href="subjects.html#keyword-search">키워드로 찾기</a><a href="exam.html?wrong=1">오답노트</a></div></div></div>
- <script type="application/json" id="preview-data">[{"name": "전체", "pct": 64, "week": [45, 20, 19, 59, 40, 38, 48]}, {"name": "노동법Ⅰ", "pct": 64, "week": [32, 8, 31, 38, 25, 49, 59]}, {"name": "노동법Ⅱ", "pct": 57, "week": [50, 17, 22, 49, 54, 19, 16]}, {"name": "민법", "pct": 38, "week": [25, 55, 24, 26, 54, 12, 50]}, {"name": "사회보험법", "pct": 46, "week": [9, 11, 59, 51, 17, 52, 31]}, {"name": "경영학", "pct": 57, "week": [8, 34, 50, 53, 24, 23, 48]}, {"name": "경제학", "pct": 71, "week": [57, 53, 53, 42, 50, 25, 15]}]</script></section>
+ <span class="preview-trend" id="preview-detail"><b id="preview-subject">전체</b><span class="preview-bars" id="preview-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><small>최근 7일 풀이</small></span></span>
+ <span class="preview-records"><span><small>푼 문제</small><b id="preview-solved">—</b></span><span><small>정답률</small><b id="preview-accuracy">—</b></span></span>
+ <span class="preview-link">학습현황 보기 ↗</span></a><div class="hero-actions" role="navigation" aria-label="학습 선택"><div class="acts"><a class="btn btn--p" id="cta-main" href="exam.html?mode=subject&amp;subject=%EB%85%B8%EB%8F%99%EB%B2%951" aria-label="노동법Ⅰ 바로 풀기">기출 바로 풀기</a><a class="btn" href="subjects.html#subject-grid">과목 선택</a><a class="wx-buy" href="#membership">3개월 이용권 구매</a></div><div class="qk"><a href="exam.html?mode=year&amp;year=2026">2026년 최신 기출</a><a href="#mock">기출 조합 모의고사</a><a href="#yearbook">기출 연감</a><a href="subjects.html#keyword-search">키워드로 찾기</a><a href="exam.html?wrong=1">오답노트</a></div></div></div>
+ <script type="application/json" id="preview-data">[{"name": "전체", "total": 2370, "solved": 1516, "correct": 1289, "week": [45, 20, 19, 59, 40, 38, 48]}, {"name": "노동법Ⅰ", "total": 395, "solved": 252, "correct": 166, "week": [32, 8, 31, 38, 25, 49, 59]}, {"name": "노동법Ⅱ", "total": 395, "solved": 225, "correct": 151, "week": [50, 17, 22, 49, 54, 19, 16]}, {"name": "민법", "total": 395, "solved": 150, "correct": 116, "week": [25, 55, 24, 26, 54, 12, 50]}, {"name": "사회보험법", "total": 395, "solved": 181, "correct": 105, "week": [9, 11, 59, 51, 17, 52, 31]}, {"name": "경영학", "total": 395, "solved": 225, "correct": 164, "week": [8, 34, 50, 53, 24, 23, 48]}, {"name": "경제학", "total": 395, "solved": 280, "correct": 199, "week": [57, 53, 53, 42, 50, 25, 15]}]</script></section>
 <section class="liquid-section" id="sec-shelf"><div class="wrap"><div class="liquid-shell"><div class="liquid-scene"><header><small>공인노무사 · 1차</small><h2>과목별 기출문제</h2></header>
- <div class="liquid-rail" id="liquid-books" role="group" aria-label="과목 표지 선택"><button type="button" class="liquid-book" data-book="0" aria-label="노동법 Ⅰ 선택" aria-pressed="true"><img src="images/wayexam-book-sky.webp" width="384" height="546" alt=""><span class="book-title">노동법 Ⅰ</span><span class="book-symbol" aria-hidden="true" style="--sx:100%;--sy:0%"></span></button><button type="button" class="liquid-book" data-book="1" aria-label="노동법 Ⅱ 선택" aria-pressed="false"><img src="images/wayexam-book-mint.webp" width="384" height="546" alt=""><span class="book-title">노동법 Ⅱ</span><span class="book-symbol" aria-hidden="true" style="--sx:0%;--sy:100%"></span></button><button type="button" class="liquid-book" data-book="2" aria-label="민법 선택" aria-pressed="false"><img src="images/wayexam-book-apricot.webp" width="384" height="546" alt=""><span class="book-title">민법</span><span class="book-symbol" aria-hidden="true" style="--sx:25%;--sy:100%"></span></button><button type="button" class="liquid-book" data-book="3" aria-label="사회보험법 선택" aria-pressed="false"><img src="images/wayexam-book-sky.webp" width="384" height="546" alt=""><span class="book-title">사회<wbr>보험법</span><span class="book-symbol" aria-hidden="true" style="--sx:50%;--sy:100%"></span></button><button type="button" class="liquid-book" data-book="4" aria-label="경영학개론 선택" aria-pressed="false"><img src="images/wayexam-book-mint.webp" width="384" height="546" alt=""><span class="book-title">경영학<wbr>개론</span><span class="book-symbol" aria-hidden="true" style="--sx:75%;--sy:100%"></span></button><button type="button" class="liquid-book" data-book="5" aria-label="경제학원론 선택" aria-pressed="false"><img src="images/wayexam-book-apricot.webp" width="384" height="546" alt=""><span class="book-title">경제학<wbr>원론</span><span class="book-symbol" aria-hidden="true" style="--sx:100%;--sy:100%"></span></button></div>
+ <div class="liquid-rail" id="liquid-books" role="group" aria-label="과목 표지 선택"><button type="button" class="liquid-book" data-book="0" aria-label="노동법 Ⅰ 선택" aria-pressed="true"><span class="book-volume" style="--jacket-color:#91b4cc"><span class="book-face"><img src="images/wayexam-book-sky.webp" width="384" height="546" alt=""><span class="book-title">노동법 Ⅰ</span><span class="book-symbol" aria-hidden="true" style="--sx:100%;--sy:0%"></span></span></span></button><button type="button" class="liquid-book" data-book="1" aria-label="노동법 Ⅱ 선택" aria-pressed="false"><span class="book-volume" style="--jacket-color:#8bbfaf"><span class="book-face"><img src="images/wayexam-book-mint.webp" width="384" height="546" alt=""><span class="book-title">노동법 Ⅱ</span><span class="book-symbol" aria-hidden="true" style="--sx:0%;--sy:100%"></span></span></span></button><button type="button" class="liquid-book" data-book="2" aria-label="민법 선택" aria-pressed="false"><span class="book-volume" style="--jacket-color:#d7a66f"><span class="book-face"><img src="images/wayexam-book-apricot.webp" width="384" height="546" alt=""><span class="book-title">민법</span><span class="book-symbol" aria-hidden="true" style="--sx:25%;--sy:100%"></span></span></span></button><button type="button" class="liquid-book" data-book="3" aria-label="사회보험법 선택" aria-pressed="false"><span class="book-volume" style="--jacket-color:#91b4cc"><span class="book-face"><img src="images/wayexam-book-sky.webp" width="384" height="546" alt=""><span class="book-title">사회<wbr>보험법</span><span class="book-symbol" aria-hidden="true" style="--sx:50%;--sy:100%"></span></span></span></button><button type="button" class="liquid-book" data-book="4" aria-label="경영학개론 선택" aria-pressed="false"><span class="book-volume" style="--jacket-color:#8bbfaf"><span class="book-face"><img src="images/wayexam-book-mint.webp" width="384" height="546" alt=""><span class="book-title">경영학<wbr>개론</span><span class="book-symbol" aria-hidden="true" style="--sx:75%;--sy:100%"></span></span></span></button><button type="button" class="liquid-book" data-book="5" aria-label="경제학원론 선택" aria-pressed="false"><span class="book-volume" style="--jacket-color:#d7a66f"><span class="book-face"><img src="images/wayexam-book-apricot.webp" width="384" height="546" alt=""><span class="book-title">경제학<wbr>원론</span><span class="book-symbol" aria-hidden="true" style="--sx:100%;--sy:100%"></span></span></span></button></div>
  <nav class="liquid-nav" aria-label="기출 학습 방식"><a href="#liquid-books" aria-current="location">과목별</a><a href="#yearbook">연도별</a><a href="exam.html?wrong=1">오답노트</a></nav></div>
  <div class="chosen-row"><div><small>선택한 과목</small><strong id="chosen-name" aria-live="polite">노동법 Ⅰ</strong></div><a id="chosen-start" href="exam.html?mode=subject&amp;subject=%EB%85%B8%EB%8F%99%EB%B2%951">이 과목 풀기 →</a></div>
  <details id="book-analysis"><summary>출제 분류·고빈도 키워드 보기</summary><h3>출제 분류</h3><p id="book-form"></p><h3>고빈도 키워드</h3><p id="book-keywords"></p></details></div></div><script type="application/json" id="bk-data">{"books": [{"s": "노동법1", "d": "노동법 Ⅰ", "sh": "노동법Ⅰ", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#e8735a", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "산업안전보건법", "n": 18}, {"k": "남녀고용평등과일가정양립지원에관한법률", "n": 15}, {"k": "기간제및단시간근로자보호등에관한법령", "n": 15}, {"k": "근로자퇴직급여보장법", "n": 14}, {"k": "근로계약", "n": 13}, {"k": "근로복지기본법", "n": 13}]}, {"s": "노동법2", "d": "노동법 Ⅱ", "sh": "노동법Ⅱ", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#f2b33d", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "노동조합", "n": 39}, {"k": "단체협약", "n": 32}, {"k": "쟁의행위", "n": 27}, {"k": "부당노동행위", "n": 26}, {"k": "노동위원회법", "n": 23}, {"k": "교원노동조합설립및운영에관한법률", "n": 20}]}, {"s": "민법", "d": "민법", "sh": "민법", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#4f9fd1", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "채무", "n": 15}, {"k": "대리", "n": 13}, {"k": "소멸시효", "n": 13}, {"k": "법인", "n": 11}, {"k": "임대차", "n": 10}, {"k": "부당이득", "n": 10}]}, {"s": "사회보험법", "d": "사회보험법", "sh": "사회보험법", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#5fb88a", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "보험료", "n": 28}, {"k": "심사", "n": 16}, {"k": "보험급여", "n": 14}, {"k": "사회보장기본법", "n": 10}, {"k": "자영업자", "n": 10}, {"k": "구직급여", "n": 10}]}, {"s": "경영학", "d": "경영학개론", "sh": "경영학", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#9a7ad8", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "조직", "n": 11}, {"k": "자본", "n": 9}, {"k": "인사평가", "n": 8}, {"k": "마케팅", "n": 7}, {"k": "재무", "n": 5}, {"k": "사회적책임", "n": 5}]}, {"s": "경제학", "d": "경제학원론", "sh": "경제학", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#e05d6f", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "생산함수", "n": 19}, {"k": "수요곡선", "n": 15}, {"k": "임금", "n": 10}, {"k": "효용함수", "n": 9}, {"k": "인플레이션", "n": 8}, {"k": "노동시장", "n": 8}]}], "ny": 14, "fmTitle": "최근 연도별 출제"}</script></section>
@@ -399,52 +440,74 @@ body.th-white .nav{background:#fffefaeb}
   const panel = document.getElementById('progress-preview');
   const rows = document.getElementById('wx-years');
   function showPreview(info) {
-    const write = (id, value) => { document.getElementById(id).textContent = value; };
-    const ring = document.getElementById('preview-ring');
-    const drawRing = percent => {
-      write('preview-percent', percent + '%');
-      ring.style.setProperty('--r', percent / 100);
-    };
-    if (info.scope.full) {
-      write('preview-label', '내 학습현황');
-      write('preview-tag','전 회차');
-      drawRing(info.total ? Math.round(info.solved / info.total * 100) : 0);
-      document.getElementById('preview-live').hidden = false;
-      write('preview-solved',info.solved + ' / ' + info.total);
-      write('preview-accuracy',info.solved ? Math.round(info.correct / info.solved * 100) + '%' : '—');
-      return;
-    }
-    write('preview-label','학습현황');
-    write('preview-tag','데모');
-    const samples = JSON.parse(document.getElementById('preview-data').textContent);
-    document.getElementById('preview-demo').hidden = false;
-    const bars = [...document.getElementById('preview-bars').children];
-    let i = 0;
-    function draw() {
-      const sample = samples[i];
-      drawRing(sample.pct);
-      write('preview-subject',sample.name);
-      const max = Math.max(1,...sample.week);
-      bars.forEach((bar,j)=>bar.style.transform='scaleY('+sample.week[j]/max+')');
-      i = (i + 1) % samples.length;
-    }
-    draw();
+    const byId = id => document.getElementById(id);
+    const paid = info.scope.full;
+    const samples = JSON.parse(byId('preview-data').textContent);
+    const books = JSON.parse(byId('bk-data').textContent).books;
+    const labels = new Map(books.map(book => [book.s, book.sh || book.d || book.s]));
+    const frames = paid
+      ? (info.progressFrames || [{name:'전체',total:info.total,solved:info.solved,correct:info.correct,week:[]}])
+      : samples;
+    if (!frames.length) return;
+    byId('preview-label').textContent = paid ? '내 학습현황' : '학습현황';
+    byId('preview-tag').textContent = paid ? '전 회차' : '데모';
+    const bars = [...byId('preview-bars').children];
+    const ring = byId('preview-ring');
+    const percent = byId('preview-percent'), solved = byId('preview-solved'), accuracy = byId('preview-accuracy');
+    const name = byId('preview-subject');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let visible = true, timer;
-    function update() {
-      clearInterval(timer);
-      if (visible && !document.hidden && !motion.matches) timer = setInterval(draw, 3200);
+    let frame = 0, interval, animation, onScreen = true;
+    let current = {pct:0, solved:0, acc:0};
+
+    function draw(index, animate) {
+      const value = frames[index];
+      const target = {
+        pct: value.total ? 100 * value.solved / value.total : 0,
+        solved: value.solved,
+        acc: value.solved ? 100 * value.correct / value.solved : 0
+      };
+      name.textContent = labels.get(value.name) || value.name;
+      ring.style.setProperty('--r',target.pct / 100);
+      const peak = Math.max(1,...value.week);
+      bars.forEach((bar,j) => {
+        const count = value.week[j] || 0;
+        bar.style.transform = 'scaleY(' + count/peak + ')';
+      });
+      cancelAnimationFrame(animation);
+      const from = {...current}, start = performance.now();
+      function tick(now) {
+        const t = animate ? Math.min(1, Math.max(0,(now-start)/680)) : 1;
+        const eased = 1 - (1-t)**3;
+        for (const key of Object.keys(target)) current[key] = from[key] + (target[key]-from[key])*eased;
+        percent.textContent = Math.round(current.pct) + '%';
+        solved.textContent = Math.round(current.solved).toLocaleString('ko-KR');
+        accuracy.textContent = value.solved ? Math.round(current.acc) + '%' : '—';
+        if(t<1) animation=requestAnimationFrame(tick);
+      }
+      tick(start);
+    }
+    function restart() {
+      clearInterval(interval);
+      if (document.hidden || !onScreen) return;
+      draw(frame,!motion.matches);
+      if (motion.matches || frames.length < 2) return;
+      interval = setInterval(() => {
+        frame = (frame + 1) % frames.length;
+        draw(frame,true);
+      }, 1750);
     }
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(entries => { visible = entries[0].isIntersecting; update(); }).observe(panel);
+      new IntersectionObserver(entries => {
+        const next=entries[0].isIntersecting;
+        if(next !== onScreen){onScreen=next;restart();}
+      }).observe(panel);
     }
-    motion.addEventListener?.('change',update);
-    document.addEventListener('visibilitychange',update);
-    window.addEventListener('pagehide',()=>clearInterval(timer));
-    window.addEventListener('pageshow',update);
-    update();
+    motion.addEventListener?.('change',restart);
+    document.addEventListener('visibilitychange',restart);
+    window.addEventListener('pagehide',()=>{clearInterval(interval);cancelAnimationFrame(animation);});
+    window.addEventListener('pageshow',restart);
+    restart();
   }
-
   try {
     const response = await fetch('/api/study-overview', {credentials:'same-origin', cache:'no-store'});
     if (!response.ok) throw Error('overview unavailable');
