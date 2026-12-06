@@ -81,10 +81,20 @@
 .d2-lockbox a.p{background:#03C75A;color:#fff}.d2-lockbox a.g{border:1px solid rgba(255,255,255,.4);color:#fff}
 </style>
 <link rel="stylesheet" href="css/study-dock.css?v=1">
-<script defer src="js/study-dock.js?v=1"></script>
+<script defer src="js/study-dock.js?v=white2"></script>
+<style>
+.d2{color-scheme:light;--d-bg:#fafbf9;--d-surface:white;--d-surface2:#f0f5f5;--d-border:#d5dfdf;--d-text:#1b323b;--d-muted:#4c626c;--d-accent:#a6d7c4;--d-accent2:#23637a}
+.d2-sel button.on,.d2-lockbox a.p{color:white;background:#28657a}.d2-kpi .v,.d2-kwl:hover{color:#285b65}
+.d2.locked .d2-lockbox{background:#fff;box-shadow:0 9px 40px #294f5826}.d2-lockbox h3,.d2-lockbox a.g{color:#223f49}.d2-lockbox a.g{border-color:#aabfbd}
+.d2-tabs,.d2-sel{flex-wrap:nowrap;overflow-x:auto}.d2-tabs button,.d2-sel button{flex:none}
+.year-filters{display:flex;gap:8px;align-items:center;margin:.6rem 0}.year-filters label{white-space:nowrap}.year-filters input{min-width:0;max-width:14em;width:48%}
+.year-filters :is(input,select),#kw-expand{border:1px solid var(--d-border);border-radius:8px;padding:8px;background:white;color:var(--d-text);font:inherit}
+#kw-list{display:flex;flex-wrap:wrap;gap:6px}#kw-list button{border:1px solid #d8e4e3;border-radius:18px;background:#eef6f4;color:#264855;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}#kw-list small{color:#526971}#kw-expand{margin-top:12px;cursor:pointer}
+#p-search,#yearbook{scroll-margin-top:100px}
+</style>
 </head>
 <body>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=white2"></script>
 <script>CPLA.renderHeader('dashboard2');</script>
 
 <main class="container">
@@ -102,10 +112,11 @@
  </div>
 
  <section id="p-keywords">
-  <div class="d2-sel" id="kw-sel"></div>
-  <div class="d2-grid">
+  <div class="d2-sel" id="kw-sel"></div><div class="d2-card year-kw"><h3>연도별 출제 키워드</h3>
+<div class="year-filters"><label>연도 <select id="kw-year"></select></label><input id="kw-find" type="search" aria-label="연도별 키워드 검색" placeholder="키워드 찾기"></div>
+<p id="kw-total" class="hint" aria-live="polite"></p><div id="kw-list"></div><button type="button" id="kw-expand" aria-controls="kw-list" hidden></button></div>
+  <div>
    <div class="d2-card"><h3>최다 출제 키워드 Top 20</h3><p class="hint" id="kw-hint">-</p><div class="d2-cw tall"><canvas id="c-kw"></canvas></div><p class="hint" style="margin:8px 0 0">막대·키워드를 누르면 해당 키워드 문제만 모아서 볼 수 있어요</p></div>
-   <div class="d2-card"><h3>키워드 누적 분포 (Pareto)</h3><p class="hint">상위 키워드가 전체 출제에서 차지하는 비율</p><div class="d2-cw tall"><canvas id="c-kw-pareto"></canvas></div></div>
   </div>
   <div class="d2-card"><h3>키워드 × 연도 히트맵 (Top 20)</h3><p class="hint">진할수록 해당 연도 출제 빈도가 높음</p><div class="d2-hm" id="kw-hm"></div></div>
  </section>
@@ -155,12 +166,12 @@ const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 const $ = s => document.querySelector(s);
 let D = null, charts = {}, kwSubj = '전체', catSubj = '노동법';
 const built = {};
-Chart.defaults.color = '#aab3c5'; Chart.defaults.borderColor = '#2c3549';
-Chart.defaults.font.family = "'Pretendard','Noto Sans KR','맑은 고딕',sans-serif";
-function mk(id, cfg){ if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
+if(window.Chart){ Chart.defaults.color='#4e6269'; Chart.defaults.borderColor='#dce5e6'; }
+if(window.Chart) Chart.defaults.font.family = "'Pretendard','Noto Sans KR','맑은 고딕',sans-serif";
+function mk(id, cfg){ if(!window.Chart)return; if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
 const count = (arr, f) => arr.reduce((m,x)=>{ const k=f(x); m[k]=(m[k]||0)+1; return m; }, {});
 const years = () => [...new Set(D.items.map(x=>x.year))].sort((a,b)=>a-b);
-const heat = (v, max) => { if (!v) return ''; const a = 0.15 + 0.85*v/max; return `background:rgba(255,192,0,${a.toFixed(2)});color:${a>0.55?'#111':'#e8ecf4'};font-weight:700`; };
+const heat = (v, max) => { if (!v) return ''; const a = 0.15 + 0.85*v/max; return `background:rgba(99,169,157,${a.toFixed(2)});color:${'#183b40'};font-weight:700`; };
 
 function passCombo(id){
   const s = D.pass.second;
@@ -173,21 +184,63 @@ function selBar(el, list, cur, on){
   el.innerHTML = list.map(s=>`<button class="${s===cur?'on':''}" data-s="${s}">${s}</button>`).join('');
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>on(b.dataset.s));
 }
+function yearlyKeywords(items, subject) {
+  const select = $('#kw-year');
+  const filter = $('#kw-find');
+  const list = $('#kw-list');
+  const toggle = $('#kw-expand');
+  const yearOf = x => String(x.year ?? x.y);
+  const years = [...new Set(items.map(yearOf))].sort((a,b)=>Number(b)-Number(a));
+  const previous = select.value;
+  select.replaceChildren(...years.map(y=>new Option(y+'년',y)));
+  if(years.includes(previous)) select.value=previous;
+  let expanded=false;
+  function draw() {
+    const counts=new Map();
+    for(const x of items) {
+      if(yearOf(x)!==select.value)continue;
+      const words=new Set((x.keywords ?? x.k ?? []).map(word=>word.trim()).filter(Boolean));
+      for(const word of words) counts.set(word,(counts.get(word)||0)+1);
+    }
+    const query=filter.value.trim().toLocaleLowerCase();
+    const entries=[...counts].filter(([word])=>word.toLocaleLowerCase().includes(query))
+      .sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ko'));
+    $('#kw-total').textContent=query ? '검색 결과 '+entries.length+'개 / 전체 '+counts.size+'개' : '전체 '+counts.size+'개';
+    list.replaceChildren(...(expanded?entries:entries.slice(0,30)).map(([word,n])=>{
+      const button=document.createElement('button');
+      const badge=document.createElement('small'); badge.textContent=n+'회';
+      button.type='button';button.append(word+' ',badge);
+      button.onclick=()=>{
+        show('search');
+        $('#s-q').value=word; $('#s-year').value=select.value;
+        const field=$('#s-field') || $('#s-subj'); if(field)field.value=subject==='전체'?'':subject;
+        if($('#s-type'))$('#s-type').value='';
+        search();
+        $('#s-q').focus({preventScroll:true});
+        $('#p-search').scrollIntoView({block:'start'});
+      };
+      return button;
+    }));
+    if(!entries.length)list.textContent=query?'일치하는 키워드가 없습니다.':'이 연도에 등록된 키워드가 없습니다.';
+    toggle.hidden=entries.length<=30;
+    toggle.textContent=expanded?'접기':'전체 '+entries.length+'개 보기';
+    toggle.setAttribute('aria-expanded',String(expanded));
+  }
+  select.onchange=filter.oninput=()=>{expanded=false;draw()};
+  toggle.onclick=()=>{expanded=!expanded;draw()}; draw();
+}
+
 function keywords(){
   selBar($('#kw-sel'), ['전체',...SUBJ], kwSubj, s=>{ kwSubj=s; keywords(); });
   const its = D.items.filter(x=>kwSubj==='전체'||x.subject===kwSubj), Y = years();
+  yearlyKeywords(its,kwSubj);
   const kw = Object.entries(count(its.flatMap(x=>x.keywords||[]), k=>k)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   const total = kw.reduce((a,b)=>a+b[1],0), top = kw.slice(0,20);
   $('#kw-hint').textContent = `${kwSubj} · 고유 키워드 ${kw.length}개 · 출현 ${total}회`;
-  mk('c-kw', { type:'bar', data:{ labels:top.map(x=>x[0]), datasets:[{ data:top.map(x=>x[1]), backgroundColor:'#ffc000' }] },
+  mk('c-kw', { type:'bar', data:{ labels:top.map(x=>x[0]), datasets:[{ data:top.map(x=>x[1]), backgroundColor:'#7faeb4' }] },
     options:{ indexAxis:'y', maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ x:{ ticks:{precision:0} } },
       onClick:(e,els,ch)=>{ if(els.length) location.href='exam2.html?kw='+encodeURIComponent(ch.data.labels[els[0].index]); },
       onHover:(e,els)=>{ e.native.target.style.cursor = els.length?'pointer':'default'; } } });
-  let cum = 0; const p = kw.slice(0,40).map(x=>{ cum+=x[1]; return +(cum*100/total).toFixed(1); });
-  mk('c-kw-pareto', { data:{ labels:kw.slice(0,40).map(x=>x[0]), datasets:[
-     { type:'bar', label:'빈도', data:kw.slice(0,40).map(x=>x[1]), backgroundColor:'#4dabf7', yAxisID:'y' },
-     { type:'line', label:'누적(%)', data:p, borderColor:'#ffc000', pointRadius:0, yAxisID:'y1' } ] },
-    options:{ maintainAspectRatio:false, scales:{ x:{ ticks:{ display:false } }, y1:{ position:'right', max:100, grid:{drawOnChartArea:false}, ticks:{callback:v=>v+'%'} } }, plugins:{ legend:{position:'bottom'} } } });
   const mx = Math.max(1, ...top.flatMap(([k])=>Y.map(y=>its.filter(x=>x.year===y&&(x.keywords||[]).includes(k)).length)));
   $('#kw-hm').innerHTML = `<table><tr><th>키워드</th>${Y.map(y=>`<th>'${String(y).slice(2)}</th>`).join('')}<th>계</th></tr>` +
     top.map(([k,n])=>`<tr><td class="k"><a class="d2-kwl" href="exam2.html?kw=${encodeURIComponent(k)}">${esc(k)}</a></td>${Y.map(y=>{ const v = its.filter(x=>x.year===y&&(x.keywords||[]).includes(k)).length; return `<td style="${heat(v,mx)}">${v||''}</td>`; }).join('')}<td><b>${n}</b></td></tr>`).join('') + '</table>';
@@ -198,7 +251,7 @@ function category(){
   const c = Object.entries(count(its, x=>x.category)).sort((a,b)=>b[1]-a[1]);
   const pts = {}; its.forEach(x=>pts[x.category]=(pts[x.category]||0)+(x.points||0));
   $('#cat-hint').textContent = `${catSubj} · 물음 ${its.length}개 · 출제기준 ${c.length}개`;
-  mk('c-cat', { type:'bar', data:{ labels:c.map(x=>x[0]), datasets:[{ data:c.map(x=>x[1]), backgroundColor:'#ffc000' }] },
+  mk('c-cat', { type:'bar', data:{ labels:c.map(x=>x[0]), datasets:[{ data:c.map(x=>x[1]), backgroundColor:'#7faeb4' }] },
     options:{ indexAxis:'y', maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ x:{ ticks:{precision:0} } } } });
   const pe = Object.entries(pts).sort((a,b)=>b[1]-a[1]);
   mk('c-cat-pts', { type:'doughnut', data:{ labels:pe.map(x=>x[0]), datasets:[{ data:pe.map(x=>x[1]), backgroundColor:pe.map((_,i)=>`hsl(${(i*37)%360} 70% 62%)`), borderColor:'#1a2030' }] },
@@ -225,7 +278,7 @@ function pass(){
     options:{ maintainAspectRatio:false, scales:{ y:{ ticks:{callback:v=>v+'%'} } }, plugins:{ legend:{position:'bottom'} } } });
   mk('c-pass-2', { type:'bar', data:{ labels:s2.map(x=>x[0]), datasets:[
      { label:'응시', data:s2.map(x=>x[1]), backgroundColor:'rgba(255,230,153,.85)' },
-     { label:'합격', data:s2.map(x=>x[2]), backgroundColor:'#ffc000' } ] }, options:{ maintainAspectRatio:false, plugins:{ legend:{position:'bottom'} } } });
+     { label:'합격', data:s2.map(x=>x[2]), backgroundColor:'#7faeb4' } ] }, options:{ maintainAspectRatio:false, plugins:{ legend:{position:'bottom'} } } });
   const L = a => a[a.length-1];
   mk('c-funnel', { type:'bar', data:{ labels:['1차 응시','1차 합격','2차 응시','2차 합격','최종 합격'],
      datasets:[{ data:[L(P.first)[1], L(P.first)[2], L(s2)[1], L(s2)[2], L(P.third)[2]], backgroundColor:['#4dabf7','#74c0fc','#ffe699','#ffc000','#69db7c'] }] },
