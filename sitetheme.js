@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const OPTS = { theme: ['navy', 'gold', 'white'], cover: ['a', 'b'] };
-const KEYS = { theme: 'home_theme', cover: 'home_cover' };
+const KEYS = { theme: 'home_theme_v2', cover: 'home_cover' };
 
 module.exports = function setupSiteTheme(app, { requireAuth, requireAdmin, rootDir }) {
   const root = rootDir || __dirname;
@@ -18,7 +18,7 @@ module.exports = function setupSiteTheme(app, { requireAuth, requireAdmin, rootD
     pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 2 });
   }
   const file = path.join(root, 'data', 'site-theme.json');
-  const cur = { theme: 'navy', cover: 'a' };
+  const cur = { theme: 'white', cover: 'a' };
   const ready = (async () => {
     try {
       if (pool) {
@@ -27,7 +27,7 @@ module.exports = function setupSiteTheme(app, { requireAuth, requireAdmin, rootD
         for (const row of r.rows) for (const k in KEYS) if (KEYS[k] === row.key && OPTS[k].includes(row.value)) cur[k] = row.value;
       } else if (fs.existsSync(file)) {
         const j = JSON.parse(fs.readFileSync(file, 'utf8'));
-        for (const k in OPTS) if (OPTS[k].includes(j[k])) cur[k] = j[k];
+        for (const k in OPTS) if ((k !== 'theme' || j.themeVersion === 2) && OPTS[k].includes(j[k])) cur[k] = j[k];
       }
     } catch (e) { console.warn('[THEME] load', e.message); }
   })();
@@ -59,7 +59,7 @@ module.exports = function setupSiteTheme(app, { requireAuth, requireAdmin, rootD
       if (pool) {
         for (const k in upd) await pool.query('INSERT INTO site_settings(key,value,updated_at) VALUES($1,$2,NOW()) ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=NOW()', [KEYS[k], upd[k]]);
       } else {
-        try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify({ ...cur, ...upd })); } catch (e) {}
+        try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify({ ...cur, ...upd, themeVersion: 2 })); } catch (e) {}
       }
       Object.assign(cur, upd); cache = null;
       res.json({ ok: true, ...cur });
