@@ -48,6 +48,23 @@ self.addEventListener('fetch', (e) => {
   const isData = url.pathname.endsWith('/problems.js') || url.pathname.endsWith('/manifest.json');
   const isImg = req.destination === 'image' || /\.(png|jpe?g|svg|gif|webp)$/i.test(url.pathname);
 
+  // Navigation scripts must match the current homepage anchors, including on repeat visits.
+  if (['/js/study-dock.js','/js/common.js'].includes(url.pathname)) {
+    e.respondWith((async () => {
+      const cache = await caches.open(VERSION);
+      try {
+        const response = await fetch(req, {cache:'no-cache'});
+        if (response.ok) await cache.put(req, response.clone()).catch(() => {});
+        return response;
+      } catch (err) {
+        const saved = await cache.match(req);
+        if (saved) return saved;
+        throw err;
+      }
+    })());
+    return;
+  }
+
   if (isHTML) {
     // network-first
     e.respondWith(
