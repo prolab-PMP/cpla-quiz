@@ -813,3 +813,35 @@ main.container .filter-bar .search{width:clamp(135px,32vw,360px)}
  .exam-result .result-table :is(th,td){padding:6px 3px}
  .exam-result-actions{gap:4px;justify-content:flex-start}
 }
+
+/* Keep navigation, filters and short answer controls in a single swipeable row. */
+body .container :is(.tabs,.sort-tabs,.lv-tabs,.filter-bar,.e2-tabs,.e2-bar,.d2-tabs,.d2-sel,.d2-search,.year-filters),
+body .site-header .nav,body .exam-main .exam-actions {
+  display:flex;flex-wrap:nowrap;align-items:center;min-width:0;max-width:100%;
+  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;
+}
+body .container :is(.tabs,.sort-tabs,.lv-tabs,.filter-bar,.e2-tabs,.e2-bar,.d2-tabs,.d2-sel,.d2-search,.year-filters)>:not(datalist),
+body .site-header .nav>a,body .exam-main .exam-actions>button {flex:none;white-space:nowrap}
+body .container .filter-bar input.search,body .container .d2-search input {width:clamp(130px,32vw,245px);min-width:0}
+body .container .filter-bar .select,body .container .e2-bar select {width:auto;max-width:16rem}
+body .exam-main .exam-actions>.spacer{flex:1 0 0}
+body .exam-head{flex-wrap:nowrap;min-width:0}
+body .exam-head>.left{display:flex;flex:1 1 0;min-width:0;overflow-x:auto;flex-wrap:nowrap;align-items:center;gap:6px;scrollbar-width:thin}
+body .exam-head>.left>*{flex:none;white-space:nowrap}
+body .exam-head>#btn-bookmark,body .exam-head>:last-child:not(.left){flex:none;white-space:nowrap}
+body .choices.num-choices{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);gap:6px;overflow-x:auto;scrollbar-width:thin}
+body .num-choices .choice{min-width:0;min-height:44px;align-items:center;justify-content:center;padding:4px}
+body .num-choices .choice .n{min-width:26px;height:28px}
+.exam-images .crop-link{display:block;color:var(--primary-dark);text-align:right}
+.exam-images .crop-link img{display:block;width:100%;height:auto;cursor:zoom-in}
+.crop-link small{display:inline-block;padding:.3em .2em;font-size:12px;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:700px){
+  .container:has(.exam-layout){padding-inline:10px}
+  body .exam-layout{min-width:0;grid-template-columns:minmax(0,1fr)}
+  body .exam-layout .exam-main{min-width:0;padding:16px clamp(12px,3.5vw,22px)}
+  body .exam-head{gap:6px}.exam-head .qnum{font-size:16px}
+  body .exam-main .exam-actions{gap:5px}
+  body .exam-main .exam-actions button{padding:8px clamp(6px,2vw,12px);min-height:44px}
+  body .exam-images.q-full{padding:0}
+  body .site-header .inner>.nav{min-width:0;width:100%}
+}
