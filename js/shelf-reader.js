@@ -6,7 +6,6 @@
   const choices = [...shelf.querySelectorAll('[data-book]')];
   const byId = id => document.getElementById(id);
   const overview = byId('chosen-row');
-  const nav = byId('shelf-nav');
   const help = byId('shelf-help');
   let selected = 0;
   const subjectUrl = book => 'exam.html?' + new URLSearchParams({mode:'subject',subject:book.s});
@@ -45,7 +44,7 @@
     byId('book-position').textContent = (index+1)+' / '+books.length;
     byId('reader-prev').disabled = index===0;
     byId('reader-next').disabled = index===books.length-1;
-    shelf.hidden = nav.hidden = overview.hidden = help.hidden = true;
+    shelf.hidden = overview.hidden = help.hidden = true;
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches && reader.animate) {
       const page=reader.querySelector('.reader-paper:last-child');
       page.getAnimations().forEach(anim => anim.cancel());
@@ -55,7 +54,7 @@
   }
   function closeBook() {
     reader.hidden = true;
-    shelf.hidden = nav.hidden = overview.hidden = help.hidden = false;
+    shelf.hidden = overview.hidden = help.hidden = false;
     choices[selected].setAttribute('aria-expanded','false');
     choices[selected].focus({preventScroll:true});
   }
@@ -64,5 +63,9 @@
   byId('reader-prev').addEventListener('click',()=>openBook(selected-1));
   byId('reader-next').addEventListener('click',()=>openBook(selected+1));
   reader.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeBook();}});
+  document.addEventListener('click', event => {
+    if (!reader.hidden && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey &&
+        event.target.closest('a[href="#sec-shelf"]')) closeBook();
+  });
   select(0);
 })();
