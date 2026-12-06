@@ -48,6 +48,73 @@
 .empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .empty-actions a{white-space:nowrap}</style><link rel="stylesheet" href="css/study-dock.css?v=1">
 <script defer src="js/study-dock.js?v=1"></script>
+<style>
+#q-explanation .answer-sections{display:grid;gap:.85rem}
+#q-explanation .answer-sections section>strong,#q-explanation .answer-option-reasons strong{display:block;margin:0 0 .22rem;font-size:.94rem}
+#q-explanation .answer-sections p,#q-explanation .answer-option-reasons p{margin:0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.65}
+#q-explanation .answer-option-reasons{display:grid;gap:.7rem}
+#q-explanation .answer-option-reasons summary{cursor:pointer;padding:.4rem 0;font-weight:600}
+#q-explanation .answer-option-reasons details p+p{margin-top:.4rem}
+</style>
+<script>
+function arrangeAnswerNotes(container, problem, attempt) {
+  const make = (tag, text) => {
+    const el = document.createElement(tag);
+    if (text) el.textContent = text;
+    return el;
+  };
+  const section = (heading, text) => {
+    const item = make('section');
+    item.append(make('strong', heading), make('p', text));
+    return item;
+  };
+  let review = container.querySelector('.wx-review');
+  if (!review) {
+    const original = container.querySelector('.exp2') || container.querySelector(':scope > p');
+    if (!original) return;
+    const text = original.textContent.trim();
+    const parts = text.split(/(?:^|\n)\s*\[([^\]\n]{1,30})\][ \t]*/);
+    if (parts.length === 1) return;
+    review = make('div');
+    review.className = 'answer-sections';
+    if (parts[0].trim() && !/^정답\s*[①-⑤]\s*[.]?$/.test(parts[0].trim())) {
+      review.append(section('풀이 근거', parts[0].trim()));
+    }
+    for (let i = 1; i + 1 < parts.length; i += 2) {
+      if (parts[i + 1].trim()) review.append(section(parts[i], parts[i + 1].trim()));
+    }
+    original.replaceWith(review);
+  }
+  const answers = Array.isArray(problem.answer) ? problem.answer : [problem.answer];
+  if (!attempt || !answers.every(n => Number.isInteger(n) && n >= 1 && n <= 5)) return;
+  const choices = [...review.querySelectorAll('section')].find(s => s.querySelector('strong')?.textContent === '보기 분석');
+  if (!choices) return;
+  const text = choices.querySelector('p')?.textContent.trim() || '';
+  const blocks = text.split(/\n(?=[①-⑤])/);
+  const marks = '①②③④⑤';
+  if (blocks.length < 2 || !blocks.every(s => marks.includes(s[0]) && s.length > 1)) return;
+  const lines = new Map(blocks.map(s => [marks.indexOf(s[0]) + 1, s]));
+  if (lines.size !== blocks.length || !answers.every(n => lines.has(n))) return;
+  const chosen = Number(attempt.answer);
+  const focus = make('div');
+  focus.className = 'answer-option-reasons';
+  if (chosen && !answers.includes(chosen) && lines.has(chosen)) {
+    focus.append(section('내가 고른 보기 해설', lines.get(chosen)));
+    lines.delete(chosen);
+  }
+  for (const n of answers) {
+    focus.append(section(answers.length > 1 ? '인정 정답 보기 해설' : '정답 보기 해설', lines.get(n)));
+    lines.delete(n);
+  }
+  if (lines.size) {
+    const details = make('details');
+    details.append(make('summary', '다른 보기 해설 ' + lines.size + '개'));
+    for (const line of lines.values()) details.append(make('p', line));
+    focus.append(details);
+  }
+  choices.replaceWith(focus);
+}
+</script>
 </head>
 <body>
 <script src="data/problems.js"></script>
@@ -660,6 +727,8 @@
  }else{
  exp.style.display = 'none';
  }
+
+ if (!examHideAnswer && exp.style.display !== 'none') arrangeAnswerNotes(exp, p, attempt);
 
  // 키워드 클라우드
  const kwel = document.getElementById('q-keywords');
