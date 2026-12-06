@@ -760,3 +760,12 @@ html[data-theme="dark"] .site-header{background:linear-gradient(90deg,#071433 0%
  .nav a .l{display:none}.nav a .s{display:inline}
 }
 @media(min-width:701px){.nav{flex-wrap:nowrap}.nav a{white-space:nowrap}}
+
+html:not([data-theme="dark"]){color-scheme:light;--bg-gradient-1:#faf9f5;--bg-gradient-2:#faf9f5}
+html:root:not([data-theme="dark"]) body{background:#faf9f5}
+html:not([data-theme="dark"]) .site-header{background:#fffefaed!important;border-bottom:1px solid #d7ded8!important;color:#29403a;backdrop-filter:blur(12px)!important}
+html:not([data-theme="dark"]) .site-header :is(.brand,.brand span,.nav a,.nav a:hover,.nav a.active,.icon-btn){color:#334e45}
+html:not([data-theme="dark"]) .site-header .brand small,html:not([data-theme="dark"]) .site-header .desc{color:#526760!important}
+html:not([data-theme="dark"]) .site-header .brand .dot{background:#c5dcd0!important;color:#334e45!important}
+html:not([data-theme="dark"]) .site-header .icon-btn{background:#f6f7f2;border-color:#d6dfd9}
+html:not([data-theme="dark"]) .site-header .nav a.active{box-shadow:inset 0 -2px #89ada0}
