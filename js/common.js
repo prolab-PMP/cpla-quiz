@@ -277,12 +277,12 @@
  const header = `
  <header class="site-header">
  <div class="inner">
- <a href="index.html" class="brand" aria-label="홈으로 가기 - 공인노무사 기출문제 풀이">
+ <a href="/" class="brand" aria-label="홈으로 가기 - 공인노무사 기출문제 풀이">
  <span class="dot" aria-hidden="true">공</span>
  <span>공인노무사</span><small>1·2·3차 기출</small>
  </a>
  <nav class="nav" aria-label="주 메뉴">
- <a href="index.html" ${active==='home'?'class="active" aria-current="page"':''}>홈</a>
+ <a href="/" ${active==='home'?'class="active" aria-current="page"':''}>홈</a>
  <a href="subjects.html" ${active==='subjects'?'class="active" aria-current="page"':''}><span class="l">과목·키워드</span><span class="s">과목</span></a>
  <a href="years.html" ${active==='years'?'class="active" aria-current="page"':''}>연도별</a>
  <a href="exam2.html" ${active==='exam2'?'class="active" aria-current="page"':''}><span class="l">2차 논술</span><span class="s">2차논술</span></a>
