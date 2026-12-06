@@ -769,3 +769,47 @@ html:not([data-theme="dark"]) .site-header .brand small,html:not([data-theme="da
 html:not([data-theme="dark"]) .site-header .brand .dot{background:#c5dcd0!important;color:#334e45!important}
 html:not([data-theme="dark"]) .site-header .icon-btn{background:#f6f7f2;border-color:#d6dfd9}
 html:not([data-theme="dark"]) .site-header .nav a.active{box-shadow:inset 0 -2px #89ada0}
+
+/* Keep adjacent choices in one row; only their strip scrolls. */
+main.container :is(.tabs,.d2-tabs,.iv-tabs,.e2-tabs,.e2-bar,.filter-bar,.sort-tabs){display:flex;flex-wrap:nowrap;align-items:center;gap:7px;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+main.container :is(.tabs,.d2-tabs,.iv-tabs,.e2-tabs,.e2-bar,.filter-bar,.sort-tabs)>:is(a,button,select,label,input){flex:0 0 auto;white-space:nowrap}
+main.container .sort-tabs{display:inline-flex;vertical-align:middle}
+main.container .filter-bar .search{width:clamp(135px,32vw,360px)}
+#exam-root,.exam-main,.exam-head .left{min-width:0}
+#exam-root .exam-head{flex-wrap:nowrap;gap:6px}.exam-head .left{flex:1;flex-wrap:nowrap;overflow-x:auto;align-items:center;scrollbar-width:thin}
+.exam-head .left>*{flex:none;white-space:nowrap}.exam-head .left .qnum{font-variant-numeric:tabular-nums}
+#q-choices .choice{width:100%;font:inherit;color:var(--text);text-align:start}.choice:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+#q-choices .choice[aria-disabled=true]{cursor:default}.choice .txt{min-width:0;overflow-wrap:anywhere}
+.exam-main .answer-tools{background:var(--panel);border-top:1px solid var(--border);padding:10px 0 0;margin-top:10px}
+.answer-tools .exam-actions{display:flex;align-items:center;flex-wrap:nowrap;border:0;padding:0;gap:7px}.answer-tools .exam-actions .btn{min-height:44px;white-space:nowrap}
+.answer-tools .exam-actions .primary{order:3;margin-inline-start:auto;min-width:110px}
+.answer-tools [hidden]{display:none!important}
+#answer-status{display:block;font-size:13px;font-weight:600;margin:0 0 6px;color:var(--muted)}
+#answer-status[data-result=ok]{color:var(--success)}#answer-status[data-result=wrong]{color:var(--danger)}
+@media(max-width:700px){
+ .site-header .inner{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 5px;padding:6px 11px 0}
+ .site-header .inner>.brand{grid-column:1;grid-row:1;gap:5px;white-space:nowrap;font-size:clamp(13px,3.6vw,17px)}
+ .site-header .brand small{display:none}.site-header .brand .dot{width:23px;height:23px}
+ .site-header .inner>.header-actions{grid-column:2;grid-row:1;margin:0;gap:4px;width:auto;max-width:49vw;overflow-x:auto}
+ .site-header .header-actions>*{flex:none}.site-header .icon-btn{width:31px;height:34px}
+ .site-header #auth-slot :is(a,button){padding:6px 8px;white-space:nowrap;font-size:12px}
+ .site-header .inner>.nav{grid-row:2;grid-column:1/-1;width:100%;min-width:0;margin:0}
+ .exam-layout{grid-template-columns:minmax(0,1fr)}
+ #exam-root .exam-main{padding:14px 13px}.exam-head{padding-bottom:10px;margin-bottom:13px}.exam-head .left{gap:4px}
+ .exam-head .qnum{font-size:16px}.exam-head .chip{font-size:11px;padding:3px 6px}.exam-head #btn-bookmark{font-size:12px;padding:6px 7px}
+ #q-choices{gap:8px;margin-bottom:12px}.exam-main .choice{padding:10px;min-height:45px}
+ .exam-main .answer-tools{position:sticky;bottom:0;z-index:8;margin-inline:-13px;padding:7px 13px max(7px,env(safe-area-inset-bottom));box-shadow:0 -6px 15px -13px #2e4247}
+ #q-text,#q-explanation,#q-choices .choice{scroll-margin-block:90px 110px}
+ .exam-banner .exam-banner-inner{gap:6px}.exam-banner .exam-banner-inner>div:last-child{flex-wrap:nowrap;white-space:nowrap}
+}
+#btn-grade-all[hidden]{display:none!important}
+.site-header .inner>.nav{min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
+@media(min-width:701px){.site-header .inner{gap:clamp(8px,1vw,20px)}.site-header .brand,.site-header .header-actions,.site-header .nav a{flex:none}}
+.exam-banner .exam-banner-inner>div{min-width:0;max-width:100%}
+@media(max-width:700px){
+ .exam-banner .exam-banner-inner>div:last-child{gap:6px!important;overflow-x:auto}
+ .exam-banner :is(.timer-chip,.btn){flex:none;padding:7px 8px}
+ .exam-result .result-table{min-width:0;width:100%;font-size:12px}
+ .exam-result .result-table :is(th,td){padding:6px 3px}
+ .exam-result-actions{gap:4px;justify-content:flex-start}
+}
