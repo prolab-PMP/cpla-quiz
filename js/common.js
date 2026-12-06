@@ -133,8 +133,7 @@
  }
 
  // ---- 계산 ----
- function calcStats(problems){
- const state = loadState();
+ function calcStats(problems, state = loadState()){
  let solved=0, correct=0, wrong=0, bookmark=0;
  const bySubject = {}, byYear = {};
  for(const p of problems){
@@ -252,8 +251,7 @@
  saveState(s);
  }
  // kind = 'review' | 'fav'; returns sorted problems
- function sortProblems(problems, mode){
- const state = loadState();
+ function sortProblems(problems, mode, state = loadState()){
  const list = problems.slice();
  if (mode === 'numAsc') {
  list.sort((a,b)=>a.year.localeCompare(b.year) || a.subject.localeCompare(b.subject) || a.num-b.num);
