@@ -310,10 +310,25 @@ function show(tab){
   history.replaceState(null, '', '#'+tab);
 }
 async function init(){
-  try { D = await (await fetch('/api/exam2/stats',{credentials:'same-origin'})).json(); } catch(e){ return; }
+  let pendingTab = '';
+  const panel = document.querySelector('.d2');
+  const status = document.createElement('p');
+  status.className = 'hint';
+  status.setAttribute('role','status');
+  status.textContent = '분석 자료를 불러오는 중입니다.';
+  panel.querySelector('.d2-tabs').after(status);
+  const tabs = [...panel.querySelectorAll('.d2-tab')];
+  for (const tab of tabs) tab.onclick = () => {
+    if (D) { show(tab.dataset.tab); return; }
+    pendingTab = tab.dataset.tab;
+    tabs.forEach(b => b.setAttribute('aria-selected', String(b === tab)));
+  };
+  try { D = await (await fetch('/api/exam2/stats',{credentials:'same-origin'})).json(); } catch(e){ status.textContent='분석 자료를 불러오지 못했습니다. 새로고침해 주세요.'; return; }
+  if (!Array.isArray(D?.items)) { D=null;status.textContent='분석 자료를 불러오지 못했습니다. 새로고침해 주세요.';return; }
+  status.remove();
   if (!D.full) { document.querySelector('.d2').classList.add('locked'); if (D.user) { const l=document.getElementById('d2-login'); if(l) l.style.display='none'; } }
-  document.querySelectorAll('.d2-tab').forEach(b=>b.onclick=()=>show(b.dataset.tab));
-  const h = location.hash.slice(1);
+
+  const h = pendingTab || location.hash.slice(1);
   show(PAGES[h] ? h : 'keywords');
   window.addEventListener('hashchange', ()=>{ const t = location.hash.slice(1); if (PAGES[t]) show(t); });
 }
