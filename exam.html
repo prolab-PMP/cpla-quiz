@@ -42,20 +42,23 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="공인노무사">
 <script src="js/ads-trigger.js" defer></script>
-<style>.wx-review section{padding:10px 0;border-top:1px solid var(--line,#d9e2e9)}.wx-review section strong{display:block;font-size:13px;margin-bottom:4px}.wx-review section p{white-space:pre-line;line-height:1.75;margin:0}.wx-review{color:var(--text,inherit)}</style></head>
+<style>.wx-review section{padding:10px 0;border-top:1px solid var(--line,#d9e2e9)}.wx-review section strong{display:block;font-size:13px;margin-bottom:4px}.wx-review section p{white-space:pre-line;line-height:1.75;margin:0}.wx-review{color:var(--text,inherit)}#empty[hidden]{display:none}
+#empty h3{margin:0 0 12px;word-break:keep-all}
+#empty p{max-width:42ch;margin:0 auto 18px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.empty-actions a{white-space:nowrap}</style></head>
 <body>
 <script src="data/problems.js"></script>
 <script src="js/common.js?v=study3"></script>
-<script src="study-tools.js?v=3"></script>
+<script src="study-tools.js?v=empty1"></script>
 <script>CPLA.renderHeader('');</script>
 
 <main class="container">
- <div id="empty" class="empty" style="display:none">
- <div class="big"></div>
- <h3>해당 조건에 맞는 문제가 없습니다</h3>
- <p>다른 조건을 선택하거나 먼저 몇 문제 풀어보세요.</p>
- <a class="btn primary" href="index.html">홈으로</a>
- </div>
+ <section id="empty" class="empty" hidden aria-labelledby="empty-title">
+   <h3 id="empty-title"></h3>
+   <p></p>
+   <div class="empty-actions"></div>
+ </section>
 
  <div id="exam-mode-banner" style="display:none" class="exam-banner" role="region" aria-label="시험 모드">
  <div class="exam-banner-inner">
@@ -150,7 +153,8 @@
 (async function(){
  await window.__ACCESS_READY__;
  const params = new URLSearchParams(location.search);
- const {list: available, mode, year, subject, keyword, onlyWrong, onlyBookmark} = CPLA.filterByMode();
+ const filters = CPLA.filterByMode();
+ const {list: available, mode, year, subject, keyword, onlyWrong, onlyBookmark} = filters;
  const mock = mode === 'mock';
  if (mock && !params.get('set')) {
    params.set('set', String(crypto.getRandomValues(new Uint32Array(1))[0]));
@@ -158,15 +162,9 @@
  }
  const list = mock ? WayStudy.selectMock(available, params.get('set'), params.get('elective') || '경영학') : available;
  const root = document.getElementById('exam-root');
- if(list.length === 0){
- const empty = document.getElementById('empty');
- empty.style.display='block';
- if (mode === 'year' && window.__STUDY_SCOPE__ && !window.__STUDY_SCOPE__.full && Number(year) < window.__STUDY_SCOPE__.latestYear) {
-   empty.querySelector('h3').textContent = year + '년 기출은 유료 이용권으로 풀 수 있습니다';
-   empty.querySelector('p').textContent = '최근 1개년 기출은 가입 없이 바로 풀 수 있습니다.';
-   const action = empty.querySelector('a'); action.href = 'index.html#membership'; action.textContent = '이용권 보기';
- }
- return;
+ if (!list.length) {
+   await WayStudy.showEmptyExam(CPLA, filters, params);
+   return;
  }
  root.style.display = 'grid';
 

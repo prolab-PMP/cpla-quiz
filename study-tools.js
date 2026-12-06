@@ -77,5 +77,86 @@
     }
     return block;
   }
-  window.WayStudy = {selectMock, explanation};
+  async function showEmptyExam(app, filters, params) {
+    const box = document.getElementById('empty');
+    const scope = window.__STUDY_SCOPE__ || {};
+    const guest = scope.account === 'guest';
+    const latest = Number(scope.latestYear);
+    const yearUrl = latest ? 'exam.html?mode=year&year=' + latest : 'exam.html';
+    const practice = [latest ? latest + '년 기출 풀기' : '기출 풀기', yearUrl];
+    const subjects = ['다른 과목 선택', 'subjects.html#subject-grid'];
+    const login = ['로그인', 'login.html'];
+    const signup = ['회원가입', 'signup.html'];
+    const membership = ['3개월 이용권 보기', 'index.html#membership'];
+    const retry = ['다시 불러오기', location.pathname + location.search];
+    const all = app.getProblems();
+    function show(title, description, actions) {
+      box.querySelector('h3').textContent = title;
+      box.querySelector('p').textContent = description;
+      const links = actions.map(([label, href], i) => {
+        const a = document.createElement('a');
+        a.className = i === 0 ? 'btn primary' : 'btn';
+        a.textContent = label;
+        a.href = href;
+        return a;
+      });
+      box.querySelector('.empty-actions').replaceChildren(...links);
+      box.hidden = false;
+    }
+    if (!all.length && !Array.isArray(window.__FILTERED_PROBLEMS__) && !Array.isArray(window.PROBLEMS)) {
+      return show('문제를 불러오지 못했어요', '인터넷 연결을 확인하고 다시 시도해 주세요.', [retry]);
+    }
+    const { mode, year, subject, keyword, onlyWrong, onlyBookmark } = filters;
+    if ((mode === 'year' || mode === 'form') && year && Number(year) < latest && scope.full === false) {
+      let archive;
+      try {
+        const response = await fetch('/api/study-overview', { credentials:'same-origin' });
+        if (response.ok) archive = (await response.json()).years;
+      } catch { /* The current free year's link still works when the archive is unavailable. */ }
+      if (archive?.some(entry => String(entry.year) === year)) {
+        const message = guest
+          ? '최근 1개년은 가입 없이 풀 수 있어요. 이전 회차는 회원가입 후 3개월 이용권을 등록하면 열립니다. 이용권이 있다면 로그인해 주세요.'
+          : '현재 계정은 최근 1개년을 무료로 이용 중이에요. 이전 회차는 3개월 이용권을 등록하면 열립니다.';
+        return show(year + '년 기출은 이용권이 필요해요', message,
+          guest ? [practice, login, signup, membership] : [practice, membership]);
+      }
+      if (!archive) return show('회차 정보를 불러오지 못했어요', '다시 시도하거나 최근 기출을 먼저 풀어보세요.', [retry, practice]);
+      return show(year + '년 기출이 등록되어 있지 않아요', '기출 연감에서 제공되는 회차를 확인해 주세요.', [['기출 연감 보기','index.html#yearbook'], practice]);
+    }
+    if (onlyWrong || onlyBookmark) {
+      const state = app.loadState();
+      const recorded = Object.values(state.attempts || {});
+      const notes = onlyWrong ? '오답노트' : '북마크';
+      const hasRecord = onlyWrong ? recorded.some(a => a.correct === false) : Object.keys(state.bookmarks || {}).length > 0;
+      if (!hasRecord && !guest && scope.account && !window.__SERVER_SYNCED__) {
+        return show('학습 기록을 불러오지 못했어요', '연결을 확인한 후 다시 불러오면 계정에 저장된 기록을 확인할 수 있어요.', [retry, practice]);
+      }
+      let title, message;
+      if (hasRecord) {
+        title = '이 조건에 맞는 ' + (onlyWrong ? '오답이' : '북마크가') + ' 없어요';
+        message = '다른 과목이나 회차를 선택해 보세요.';
+        if (!scope.full && latest) message += ' 무료로 다시 풀 수 있는 범위는 ' + latest + '년 기출이에요.';
+      } else if (onlyWrong) {
+        title = recorded.length ? '틀린 문제가 없어요' : '아직 오답노트가 비어 있어요';
+        message = recorded.length ? '지금까지 채점한 문제를 모두 맞혔어요. 다음 문제를 풀어보세요.' : '기출문제를 풀고 채점하면 틀린 문제가 여기에 모여요.';
+      } else {
+        title = '아직 북마크한 문제가 없어요';
+        message = '문제를 풀다가 ‘북마크’를 누르면 여기에 모여요.';
+      }
+      if (guest) message += ' 비회원 기록은 이 브라우저에 저장돼요. 다른 기기에서 회원으로 남긴 기록은 로그인해서 확인하세요.';
+      const actions = [practice];
+      if (hasRecord && (mode !== 'all' || (onlyWrong && onlyBookmark))) actions.push([notes + ' 전체 보기', onlyWrong ? 'exam.html?wrong=1' : 'exam.html?bookmark=1']);
+      if (guest) actions.push(login);
+      return show(title, message, actions);
+    }
+    const filter = mode === 'keyword' ? keyword : mode === 'subject' ? subject :
+      mode === 'form' ? [subject, params.get('form')].filter(Boolean).join(' · ') : null;
+    const detail = filter ? '‘' + filter + '’' : year && mode === 'year' ? year + '년' : '선택한 조건';
+    const title = mode === 'mock' ? '이 조건으로 모의고사를 만들 수 없어요' : detail + '에 해당하는 문제가 없어요';
+    const message = scope.full === false && latest
+      ? '무료 풀이 범위인 ' + latest + '년 기출에 해당 문항이 없어요. 다른 과목이나 키워드를 선택해 보세요.'
+      : '현재 제공하는 기출에 해당 문항이 없어요. 다른 과목이나 키워드를 선택해 보세요.';
+    return show(title, message, [filter ? (mode === 'keyword' ? ['다른 키워드 찾기','subjects.html#keyword-search'] : subjects) : ['기출 연감 보기','index.html#yearbook'], practice]);
+  }
+  window.WayStudy = {selectMock, explanation, showEmptyExam};
 })();

@@ -17,7 +17,7 @@
 <meta name="twitter:title" content="학습통계 · 오답노트 · 공인노무사">
 <meta name="twitter:description" content="개인별 학습 진도 및 통계 분석">
 <link rel="stylesheet" href="css/style.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="js/chart-4.4.1.umd.js"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -43,7 +43,35 @@
 <link rel="apple-touch-icon" href="images/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="공인노무사">
-<style>.wx-dashboard{border-radius:14px;border-left:5px solid #28697c;background:#eaf3f4;color:#213e49;padding:20px 24px;margin:16px 0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.wx-dashboard h1{font-size:28px;margin:3px 0}.wx-dashboard p{margin:0;font-size:14px}.wx-dashboard a{background:#18475e;color:#fff;text-decoration:none;border-radius:7px;padding:10px 15px;font-weight:bold}#summary-cards .card h3{font-variant-numeric:tabular-nums}</style><style>.wx-dashboard [hidden],#btn-reset-all[hidden]{display:none!important}</style></head>
+<style>.wx-dashboard{border-radius:14px;border-left:5px solid #28697c;background:#eaf3f4;color:#213e49;padding:20px 24px;margin:16px 0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.wx-dashboard h1{font-size:28px;margin:3px 0}.wx-dashboard p{margin:0;font-size:14px}.wx-dashboard a{background:#18475e;color:#fff;text-decoration:none;border-radius:7px;padding:10px 15px;font-weight:bold}#summary-cards .card h3{font-variant-numeric:tabular-nums}</style><style>.wx-dashboard [hidden],#btn-reset-all[hidden]{display:none!important}</style><style>
+body{--sage:#99c5b3;--peach:#edb79d;--fog:#e8e9e6;--lilac:#b7b0d6}
+html:not([data-theme="dark"]) body{background:#f7f7f3;color:#293e3c;--panel:#fffefa;--panel-2:#f4f4ed;--primary:#45685f;--primary-dark:#304b43;--border:#e0e4de;--muted:#566962}
+html:not([data-theme="dark"]) .site-header{background:#fffefaed!important;border-bottom:1px solid #d7ded8!important;color:#29403a;backdrop-filter:blur(12px)!important}
+html:not([data-theme="dark"]) .site-header :is(.brand,.brand span,.nav a,.nav a:hover,.nav a.active,.icon-btn){color:#334e45}
+html:not([data-theme="dark"]) .site-header .brand small,html:not([data-theme="dark"]) .site-header .desc{color:#526760!important}
+html:not([data-theme="dark"]) .site-header .brand .dot{background:#c5dcd0!important;color:#334e45!important}
+html:not([data-theme="dark"]) .site-header .icon-btn{background:#f6f7f2;border-color:#d6dfd9}
+html:not([data-theme="dark"]) .site-header .nav a.active{box-shadow:inset 0 -2px #89ada0}
+.wx-dashboard{background:linear-gradient(130deg,#fffefaed,#e7f0ebad);border:1px solid #d9e1da;border-radius:18px;box-shadow:inset 0 1px #fff,0 8px 20px -20px #4e6b60;backdrop-filter:blur(12px);color:#293e38;margin-bottom:14px}
+.wx-dashboard a{background:#46665d;color:white}.wx-dashboard small{color:#536b60}
+.learning-charts{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin:0 0 14px}
+.chart-box,.card{min-width:0}.overview-plot{background:var(--panel);margin:0;padding:clamp(16px,2.2vw,26px);border-radius:16px}
+.overview-plot h2{margin:0 0 12px;font-size:clamp(17px,2vw,22px);line-height:1.25;letter-spacing:-.04em}
+.plot-key{display:flex;gap:12px;color:var(--muted);font-size:11px}.plot-key span{display:inline-flex;align-items:center;gap:4px}
+.plot-key i{width:9px;height:9px;border-radius:3px}.plot-key span:first-child i,.stack i:first-child{background:var(--sage)}
+.plot-key span:nth-child(2) i,.stack i:nth-child(2){background:var(--peach)}.plot-key span:last-child i,.stack i:last-child{background:var(--fog)}
+.subject-bar{margin-top:11px}.subject-bar>div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.subject-bar strong{font-size:14px}.subject-bar span,.subject-bar small,.plot-note,.day-bar small{font-size:12px;color:var(--muted)}
+.subject-bar .stack{display:flex;margin:4px 0 2px;height:10px;overflow:hidden;border-radius:4px}.stack i{height:100%}
+.week-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:18px}.day-bar{text-align:center;display:grid;justify-items:center;gap:5px}
+.day-bar b{font-size:12px;font-variant-numeric:tabular-nums}.day-bar small{font-size:11px;white-space:nowrap}.day-track{width:70%;max-width:28px;height:90px;display:flex;align-items:flex-end;border-bottom:1px solid var(--border)}
+.day-track i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--lilac)}.day-bar:last-child .day-track i{background:#938ab7}
+.plot-note{margin:12px 0 0}.chart-box:has(#chart-kw){grid-column:1 / -1}
+#summary-cards .icon-badge{display:none}#summary-cards .card{padding:14px;border-radius:12px}#summary-cards .progress i{background:var(--sage)}
+@media(max-width:650px){.learning-charts{grid-template-columns:1fr;gap:10px}.day-track{height:63px}#summary-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.wx-dashboard{padding:16px}.wx-dashboard h1{font-size:25px}}
+#tab-body{max-width:100%;overflow-x:auto}.chart-box .wrap{min-width:0}.tabs{flex-wrap:wrap}
+@media(max-width:650px){.grid.cols-2{grid-template-columns:minmax(0,1fr)}.container{min-width:0}}
+</style></head>
 <body>
 <script src="data/problems.js"></script>
 <script src="js/common.js?v=display4"></script>
@@ -56,19 +84,30 @@
    <div><small id="wx-dash-scope">내 풀이 기록</small><h1 id="wx-dash-title">학습현황</h1><p id="wx-dash-desc">과목별 진도, 정답률과 다시 풀 오답을 확인하세요.</p></div>
    <a href="index.html#membership" id="wx-dash-buy" hidden>3개월 이용권 보기 →</a>
  </section>
+ <div class="learning-charts">
+   <section class="chart-box overview-plot" aria-labelledby="subjects-heading">
+     <h2 id="subjects-heading">과목별 풀이 현황</h2>
+     <div class="plot-key"><span><i></i>정답</span><span><i></i>오답</span><span><i></i>미풀이</span></div>
+     <div id="subject-stacks"></div>
+   </section>
+   <section class="chart-box overview-plot" aria-labelledby="week-heading">
+     <h2 id="week-heading">최근 7일 풀이</h2>
+     <div class="week-bars" id="week-bars"></div>
+     <p class="plot-note" id="week-note"></p>
+   </section>
+ </div>
  <!-- 요약 -->
  <div class="grid" id="summary-cards" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px"></div>
 
- <section class="section-title"><span class="tag">분석</span>차트</section>
+ <section class="section-title">유형·연도별 분석</section>
  <div class="grid cols-2">
- <div class="chart-box"><h4>과목별 정답률</h4><div class="wrap"><canvas id="chart-subject"></canvas></div></div>
  <div class="chart-box"><h4>연도별 정답률</h4><div class="wrap"><canvas id="chart-year"></canvas></div></div>
  <div class="chart-box"><h4>출제 유형 분포</h4><div class="wrap"><canvas id="chart-form"></canvas></div></div>
  <div class="chart-box"><h4>취약 키워드 TOP 10 (오답 많은 순)</h4><div class="wrap"><canvas id="chart-kw"></canvas></div></div>
  </div>
  <!-- 프로 분석 (Pro Analytics) -->
  <section class="section-title">
- <span class="tag" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:0">프로 분석</span>데이터 시각화
+ 학습 패턴
  </section>
 
  <div class="chart-box" id="pro-heatmap-card" style="margin-bottom:14px">
@@ -79,11 +118,11 @@
  <div id="activity-heatmap" style="overflow-x:auto;padding:6px 2px"></div>
  <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin-top:6px;justify-content:flex-end">
  <span>적게</span>
- <span style="display:inline-block;width:11px;height:11px;background:#ebedf0;border-radius:2px"></span>
- <span style="display:inline-block;width:11px;height:11px;background:#9be9a8;border-radius:2px"></span>
- <span style="display:inline-block;width:11px;height:11px;background:#40c463;border-radius:2px"></span>
- <span style="display:inline-block;width:11px;height:11px;background:#30a14e;border-radius:2px"></span>
- <span style="display:inline-block;width:11px;height:11px;background:#216e39;border-radius:2px"></span>
+ <span style="display:inline-block;width:11px;height:11px;background:#edf0ed;border-radius:2px"></span>
+ <span style="display:inline-block;width:11px;height:11px;background:#dbe9dd;border-radius:2px"></span>
+ <span style="display:inline-block;width:11px;height:11px;background:#bdd6c2;border-radius:2px"></span>
+ <span style="display:inline-block;width:11px;height:11px;background:#98bca7;border-radius:2px"></span>
+ <span style="display:inline-block;width:11px;height:11px;background:#6b9980;border-radius:2px"></span>
  <span>많이</span>
  </div>
  </div>
@@ -105,7 +144,7 @@
 
  <div class="chart-box" id="pro-trend-card" style="margin-bottom:14px">
  <h4>키워드별 출제 트렌드 (TOP 20 × 연도)</h4>
- <p style="font-size:12px;color:var(--muted);margin:4px 0 12px">진한 빨강일수록 자주 출제. 셀 우측 상단의 작은 % 는 본인의 정답률(낮을수록 우선 학습 영역).</p>
+ <p style="font-size:12px;color:var(--muted);margin:4px 0 12px">색이 진할수록 자주 출제된 키워드예요. 셀 우측 상단의 작은 % 는 본인의 정답률(낮을수록 우선 학습 영역).</p>
  <div id="topic-trend-heatmap" style="overflow-x:auto"></div>
  </div>
 
@@ -182,35 +221,68 @@ document.getElementById('summary-cards').innerHTML = `
  <h3>${totalStats.bookmark}</h3><p class="desc">북마크</p></div>
 `;
 
+const stackRoot = document.getElementById('subject-stacks');
+for (const [subject, stats] of Object.entries(totalStats.bySubject)) {
+  const row = document.createElement('div');
+  row.className = 'subject-bar';
+  const wrong = stats.a - stats.c;
+  const unseen = stats.total - stats.a;
+  const rate = stats.a ? Math.round(100 * stats.c / stats.a) + '%' : '—';
+  const heading = document.createElement('div');
+  const label = document.createElement('strong');
+  label.textContent = subject;
+  const value = document.createElement('span');
+  value.textContent = '정답률 ' + rate;
+  heading.append(label, value);
+  const bar = document.createElement('div');
+  bar.className = 'stack';
+  bar.setAttribute('role','img');
+  bar.setAttribute('aria-label', '정답 ' + stats.c + ', 오답 ' + wrong + ', 미풀이 ' + unseen);
+  for (const count of [stats.c, wrong, unseen]) {
+    const part = document.createElement('i');
+    part.style.width = (100 * count / stats.total) + '%';
+    bar.append(part);
+  }
+  const count = document.createElement('small');
+  count.textContent = stats.a + ' / ' + stats.total + '문제 풀이';
+  row.append(heading, bar, count);
+  stackRoot.append(row);
+}
+const dayMs = 86400000, offset = 9 * 3600000;
+const todayInKorea = Math.floor((Date.now() + offset) / dayMs);
+const counts = Array(7).fill(0);
+for (const a of Object.values(state.attempts)) {
+  const day = Math.floor((Number(a.ts) + offset) / dayMs);
+  const index = day - todayInKorea + 6;
+  if (index >= 0 && index <= 6) counts[index]++;
+}
+const peak = Math.max(1, ...counts);
+counts.forEach((count,i) => {
+  const date = new Date((todayInKorea - 6 + i) * dayMs);
+  const label = (date.getUTCMonth() + 1) + '/' + date.getUTCDate();
+  const column = document.createElement('div');
+  column.className = 'day-bar';
+  const track = document.createElement('div');
+  track.className = 'day-track';
+  const fill = document.createElement('i');
+  fill.style.height = (100 * count / peak) + '%';
+  const value = document.createElement('b');
+  value.textContent = count;
+  const dayLabel = document.createElement('small');
+  dayLabel.textContent = label;
+  column.setAttribute('aria-label',label + ' 풀이 ' + count + '문제');
+  track.append(fill);
+  column.append(value,track,dayLabel);
+  document.getElementById('week-bars').append(column);
+});
+document.getElementById('week-note').textContent = counts.some(Boolean)
+  ? '최근 7일 동안 ' + counts.reduce((a,b) => a+b, 0) + '문제를 풀었어요.'
+  : '문제를 풀고 채점하면 날짜별 기록이 쌓여요.';
+
 if (window.Chart) {
 // ---- 차트 준비 ----
 Chart.defaults.font.family = "-apple-system,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
 Chart.defaults.font.size = 12;
-
-// 과목별
-const subjects = [...new Set(ps.map(p=>p.subject))];
-const subjectData = subjects.map(s => {
- const list = ps.filter(p=>p.subject===s);
- const stats = CPLA.calcStats(list,state);
- return {subject:s, ...stats};
-});
-new Chart(document.getElementById('chart-subject'), {
- type:'bar',
- data:{
- labels: subjectData.map(d=>d.subject),
- datasets:[
- {label:'정답', data:subjectData.map(d=>d.correct), backgroundColor:'#16a34a'},
- {label:'오답', data:subjectData.map(d=>d.wrong), backgroundColor:'#dc2626'},
- {label:'미풀이', data:subjectData.map(d=>d.total-d.solved), backgroundColor:'#cbd5e1'},
- ]
- },
- options:{
- maintainAspectRatio:false,
- responsive:true,
- scales:{x:{stacked:true},y:{stacked:true}},
- plugins:{legend:{position:'bottom'}}
- }
-});
 
 // 연도별 정답률
 const years = [...new Set(ps.map(p=>p.year))].sort();
@@ -224,8 +296,8 @@ new Chart(document.getElementById('chart-year'), {
  data:{
  labels: yearData.map(d=>d.year),
  datasets:[{
- label:'정답률(%)', data:yearData.map(d=>d.accuracy),
- borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,.15)',
+ label:'정답률(%)', data:yearData.map(d=>d.solved ? d.accuracy : null),
+ borderColor:'#7797b2', backgroundColor:'rgba(172,197,219,.30)',
  fill:true, tension:.3, pointRadius:4, pointHoverRadius:6
  }]
  },
@@ -243,7 +315,7 @@ new Chart(document.getElementById('chart-form'), {
  type:'doughnut',
  data:{
  labels: Object.keys(formCnt),
- datasets:[{data:Object.values(formCnt), backgroundColor:['#2563eb','#7c3aed','#16a34a','#d97706','#64748b']}]
+ datasets:[{data:Object.values(formCnt), backgroundColor:['#a9bfe1','#c4b6db','#a6cbb6','#eac9a4','#b9cbd0']}]
  },
  options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}
 });
@@ -268,7 +340,7 @@ new Chart(document.getElementById('chart-kw'), {
  datasets:[{
  label: hasWrongData ? '오답 수' : '출제 수(기본)',
  data: topKw.map(x=>x[1]),
- backgroundColor: hasWrongData ? '#dc2626' : '#2563eb'
+ backgroundColor: hasWrongData ? '#dcac97' : '#a5bed6'
  }]
  },
  options:{
@@ -302,10 +374,14 @@ function renderTab(tab){
  rows = CPLA.sortProblems(rows, pref, s);
  }
  if(rows.length === 0){
- document.getElementById('tab-body').innerHTML = `
- <div class="empty"><div class="big"></div>
- <h3>${tab==='wrong'?'오답으로 기록된 문제가 없습니다':'항목이 없습니다'}</h3>
- <p>문제를 풀고 다시 오면 여기에 표시됩니다.</p></div>`;
+ const prompts = {
+   wrong: ['오답노트가 비어 있어요', '문제를 풀고 채점하면 틀린 문제가 여기에 모여요.'],
+   bookmark: ['아직 북마크한 문제가 없어요', '문제 화면에서 ‘북마크’를 누르면 여기에 모여요.'],
+   recent: ['아직 풀이 기록이 없어요', '기출문제를 채점하면 최근에 푼 순서로 표시돼요.']
+ };
+ const [heading, message] = prompts[tab];
+ document.getElementById('tab-body').innerHTML =
+   '<div class="empty"><h3>' + heading + '</h3><p>' + message + '</p><a class="btn primary" href="exam.html">기출 풀기</a></div>';
  return;
  }
  // 정렬 탭 UI (wrong/bookmark만)
@@ -454,11 +530,11 @@ CPLA.renderFooter();
  var H = topPad + 7 * (cs+gap);
 
  function colorFor(c){
- if (!c) return '#ebedf0';
- if (c < 2) return '#9be9a8';
- if (c < 5) return '#40c463';
- if (c < 10) return '#30a14e';
- return '#216e39';
+ if (!c) return '#edf0ed';
+ if (c < 2) return '#dbe9dd';
+ if (c < 5) return '#bdd6c2';
+ if (c < 10) return '#98bca7';
+ return '#6b9980';
  }
 
  var svg = '<svg width="'+W+'" height="'+H+'" xmlns="http://www.w3.org/2000/svg" style="display:block">';
@@ -517,9 +593,9 @@ CPLA.renderFooter();
  datasets: [{
  label: '정답률 (%)',
  data: data,
- backgroundColor: 'rgba(124,58,237,0.18)',
- borderColor: 'rgba(124,58,237,0.85)',
- pointBackgroundColor: 'rgba(124,58,237,1)',
+ backgroundColor: 'rgba(169,155,199,0.24)',
+ borderColor: '#9c87b6',
+ pointBackgroundColor: '#8978a1',
  pointRadius: 4,
  borderWidth: 2,
  }]
@@ -559,7 +635,7 @@ CPLA.renderFooter();
  var correct = 0;
  for (var i=0;i<atts.length;i++) if (atts[i].correct) correct++;
  var pct = atts.length ? Math.round(correct/atts.length*100) : 0;
- var color = pct >= 60 ? '#16a34a' : (pct >= 50 ? '#f59e0b' : '#ef4444');
+ var color = pct >= 60 ? '#638b79' : (pct >= 50 ? '#9a794f' : '#a16d66');
  var ctx = document.getElementById('chart-gauge');
  if (!ctx) return;
  new Chart(ctx, {
@@ -634,9 +710,9 @@ CPLA.renderFooter();
  if (!c) return '#fafafa';
  var t = c / maxCount;
  // light pink → deep red
- var r = 254;
- var g = Math.round(254 - (254-50)*t);
- var b = Math.round(254 - (254-50)*t);
+ var r = Math.round(246 - 92*t);
+ var g = Math.round(245 - 97*t);
+ var b = Math.round(249 - 64*t);
  return 'rgb('+r+','+g+','+b+')';
  }
 
@@ -660,7 +736,7 @@ CPLA.renderFooter();
  var tip = kw2+' · '+y2+': 출제 '+cc+'회'+(acc!==null?' · 내 정답률 '+acc+'%':'');
  var accBadge = (acc !== null && cc) ?
  '<span style="position:absolute;top:1px;right:3px;font-size:9px;color:'+(acc<50?'#dc2626':acc<70?'#d97706':'#16a34a')+';background:rgba(255,255,255,0.85);padding:0 2px;border-radius:2px;line-height:1.2">'+acc+'</span>' : '';
- var txtCol = cc >maxCount*0.55 ? '#fff' : '#444';
+ var txtCol = '#28313f';
  html += '<div style="width:'+cellW+'px;height:'+cellH+'px;background:'+bg+';display:flex;align-items:center;justify-content:center;font-size:11px;color:'+txtCol+';border-right:1px solid #fff;position:relative" title="'+tip+'">'+(cc||'')+accBadge+'</div>';
  }
  html += '</div>';
