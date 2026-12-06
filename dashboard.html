@@ -43,89 +43,19 @@
 <link rel="apple-touch-icon" href="images/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="공인노무사">
-</head>
+<style>.wx-dashboard{border-radius:14px;border-left:5px solid #28697c;background:#eaf3f4;color:#213e49;padding:20px 24px;margin:16px 0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.wx-dashboard h1{font-size:28px;margin:3px 0}.wx-dashboard p{margin:0;font-size:14px}.wx-dashboard a{background:#18475e;color:#fff;text-decoration:none;border-radius:7px;padding:10px 15px;font-weight:bold}#summary-cards .card h3{font-variant-numeric:tabular-nums}</style></head>
 <body>
 <script src="data/problems.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=study3"></script>
 <script>CPLA.renderHeader('dashboard');</script>
-<script>
-// Premium gating: free users see sample stats (real data is hidden but never replaced).
-window._sampleStateInjected = false;
-try {
- const xhr = new XMLHttpRequest();
- xhr.open('GET', '/api/me', false); // sync so we can override state before charts render
- xhr.send();
- const j = JSON.parse(xhr.responseText || '{}');
- const u = j && j.user;
- const isAdmin = u && u.is_admin;
- const isTrial = u && u.isTrial;
- const isPaid = u && u.isPremiumActive && !u.isTrial;
- // Show sample if logged-in user is not admin/paid (covers free + trial)
- const showSample = (!u) || (u && !isAdmin && !isPaid);
- window._userMode = isAdmin ? 'admin' : (isPaid ? 'paid' : (isTrial ? 'trial' : (u ? 'free' : 'guest')));
- window._trialDaysRemaining = (u && u.trialDaysRemaining) || 0;
- if (showSample) {
- // Build a deterministic sample state: ~120 attempts, 73% accuracy, 8 bookmarks, last 14 days.
- const ps = CPLA.getProblems();
- if (ps && ps.length) {
- // Seeded RNG
- let seed = 42; const rnd = () => (seed = (seed*1664525 + 1013904223) >>> 0) / 0xFFFFFFFF;
- const sampleSize = Math.min(120, Math.floor(ps.length * 0.6));
- const picked = [...ps].sort(() =>rnd() - 0.5).slice(0, sampleSize);
- const attempts = {};
- const now = Date.now();
- picked.forEach((p, i) => {
- const dayOffset = Math.floor(rnd() * 14);
- const ts = now - dayOffset * 86400000 - Math.floor(rnd() * 28800000);
- const correct = rnd() < 0.73;
- attempts[p.key] = { answer: correct ? 1 : 2, correct, ts };
- });
- const bookmarks = {};
- [...ps].sort(() =>rnd() - 0.5).slice(0, 8).forEach(p => { bookmarks[p.key] = { ts: now - Math.floor(rnd()*86400000*7) }; });
- const SAMPLE = { attempts, bookmarks, resume: null };
- // Monkey-patch loadState — original real state is preserved on storage.
- CPLA._origLoadState = CPLA.loadState;
- CPLA.loadState = () =>SAMPLE;
- window._sampleStateInjected = true;
- }
- }
-} catch(e) { console.warn('sample-state check failed', e); }
-// Guest 케이스 시 paywall 문구 조정 (아직 가입 안 한 사용자용)
-document.addEventListener('DOMContentLoaded', function() {
-    if (window._userMode === 'guest') {
-        var pw = document.getElementById('premium-paywall');
-        if (pw) {
-            pw.style.display = 'block';
-            var title = document.getElementById('paywall-title');
-            if (title) title.textContent = '가입 없이 미리보기 데이터로 표시 중';
-            var subtitle = pw.querySelector('div:nth-child(2)');
-            if (subtitle) subtitle.textContent = '아래는 예시 학습통계입니다. 회원가입 후 본인의 실제 학습 통계·오답노트·북마크가 저장됩니다.';
-        }
-    }
-});
-</script>
+
 
 
 <main class="container">
- <div id="premium-paywall" style="display:none;background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #f59e0b;border-radius:12px;padding:18px 22px;margin:20px 0;text-align:center;">
- <div id="paywall-title" style="font-size:1.1rem;font-weight:700;color:#92400e;margin-bottom:6px;">학습통계는 Premium 회원 전용</div>
- <div style="font-size:0.92rem;color:#78350f;margin-bottom:12px;">아래는 예시 데이터입니다. Premium 가입 후 본인의 실제 학습 통계가 표시됩니다.</div>
- <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
- <a href="https://smartstore.naver.com/sub-note/products/13500101192" target="_blank" rel="noopener"
- style="display:inline-flex;align-items:center;gap:7px;background:#03C75A;color:#fff;padding:10px 20px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 2px 8px rgba(3,199,90,0.3);">
- <svg width="14" height="14" viewBox="0 0 24 24" fill="white" style="flex-shrink:0"><path d="M16.273 12.845L7.376 0H0v24h7.727V11.155l8.897 12.845H24V0h-7.727z"/></svg>네이버 스마트스토어에서 구매
- </a>
- <a href="mailto:songodinfo1@gmail.com?subject=Premium 이용권 등록 요청"
- style="display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;color:#334155;padding:10px 18px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none;border:1px solid #cbd5e1;">이메일 문의
- </a>
- </div>
- </div>
-
- <div class="hero" style="padding:30px 32px">
- <h1 style="font-size:26px">학습통계 · 오답노트</h1>
- <p>풀이 기록을 기반으로 과목·연도·키워드별 취약점을 분석합니다. 오른쪽 탭으로 오답노트와 북마크를 확인하세요.</p>
- </div>
-
+ <section class="wx-dashboard">
+   <div><small id="wx-dash-scope">내 풀이 기록</small><h1>내 학습현황</h1><p id="wx-dash-desc">과목별 진도, 정답률과 다시 풀 오답을 확인하세요.</p></div>
+   <a href="index.html#membership" id="wx-dash-buy">유료 이용권 보기 →</a>
+ </section>
  <!-- 요약 -->
  <div class="grid" id="summary-cards" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px"></div>
 
@@ -192,9 +122,22 @@ document.addEventListener('DOMContentLoaded', function() {
  </div>
  <div id="tab-body"></div>
 </main>
-
-<script>const ps = CPLA.getProblems();
-const state = CPLA.loadState();
+<script>
+(async function () {
+ await window.__ACCESS_READY__;
+ const scope = window.__STUDY_SCOPE__ || {};
+ const view = document.getElementById('wx-dash-scope');
+ view.textContent = scope.full ? '유료 이용권 · 전 회차' : (scope.latestYear ? scope.latestYear + '년 · 최근 1개년 무료' : '최근 1개년 무료');
+ document.getElementById('wx-dash-buy').hidden = !!scope.full;
+ if (scope.account === 'guest') document.getElementById('wx-dash-desc').textContent = '이 기기에 저장된 최근 1개년의 진도와 오답입니다.';
+ const allowed = new Set(CPLA.getProblems().map(p => p.key));
+ function visibleState() {
+   const raw = CPLA.loadState();
+   const scoped = map => Object.fromEntries(Object.entries(map || {}).filter(([key]) => allowed.has(key)));
+   return {...raw, attempts:scoped(raw.attempts), bookmarks:scoped(raw.bookmarks)};
+ }
+const ps = CPLA.getProblems();
+const state = visibleState();
 
 // 요약 카드
 const totalStats = CPLA.calcStats(ps);
@@ -204,13 +147,14 @@ document.getElementById('summary-cards').innerHTML = `
  <p class="desc">푼 문제 · 진도 ${totalStats.progress}%</p>
  <div class="progress"><i style="width:${totalStats.progress}%"></i></div></div>
  <div class="card"><div class="icon-badge ib-green"></div>
- <h3>${totalStats.accuracy}%</h3><p class="desc">정답률 (${totalStats.correct}/${totalStats.solved})</p></div>
+ <h3>${totalStats.solved ? totalStats.accuracy + '%' : '—'}</h3><p class="desc">정답률 (${totalStats.correct}/${totalStats.solved})</p></div>
  <div class="card"><div class="icon-badge ib-danger"></div>
  <h3>${totalStats.wrong}</h3><p class="desc">오답 수</p></div>
  <div class="card"><div class="icon-badge ib-purple"></div>
  <h3>${totalStats.bookmark}</h3><p class="desc">북마크</p></div>
 `;
 
+if (window.Chart) {
 // ---- 차트 준비 ----
 Chart.defaults.font.family = "-apple-system,'Segoe UI','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
 Chart.defaults.font.size = 12;
@@ -306,6 +250,7 @@ new Chart(document.getElementById('chart-kw'), {
  }
 });
 
+}
 // ---- 탭 ----
 let currentTab = 'wrong';
 function renderTab(tab){
@@ -403,18 +348,11 @@ document.getElementById('btn-reset-all').onclick = () => {
  location.reload();
 };
 
-</script>
-<script>
-// Show banner if sample mode is active.
-if (window._sampleStateInjected) {
- const bnr = document.getElementById('premium-paywall');
- if (bnr) bnr.style.display = 'block';
-}
 
 // Streak & weekly trend cards (uses possibly-overridden loadState).
 (function(){
  try {
- const state = CPLA.loadState();
+ const state = visibleState();
  const ts = Object.values(state.attempts || {}).map(a =>a && a.ts).filter(Boolean);
  const days = new Set(ts.map(t =>new Date(t).toISOString().slice(0,10)));
  let streak = 0; const today = new Date();
@@ -432,15 +370,15 @@ if (window._sampleStateInjected) {
  }
  } catch(e){}
 })();
-</script>
-<script>CPLA.renderFooter();</script>
-<script>
+
+CPLA.renderFooter();
+
 // ===== Pro Analytics (4 widgets, data-only) =====
 (function(){
  if (!window.Chart) { console.warn('[pro] Chart.js not loaded'); }
  var NS = window.CPLA;
  if (!NS) { console.warn('[pro] namespace CPLA not found'); return; }
- var state = NS.loadState();
+ var state = visibleState();
  var ps = NS.getProblems();
  if (!ps || !ps.length) { console.warn('[pro] no problems'); return; }
 
@@ -609,7 +547,7 @@ if (window._sampleStateInjected) {
  plugins: { legend: { display: false }, tooltip: { enabled: false } }
  }
  });
- var verdict = pct >= 60 ? ' 합격권' : pct >= 50 ? ' 경계 (보강 필요)' : ' 추가 학습 필요';
+ var verdict = !atts.length ? ' 아직 풀이 기록이 없습니다' : pct >= 60 ? ' 합격권' : pct >= 50 ? ' 경계 (보강 필요)' : ' 추가 학습 필요';
  document.getElementById('gauge-text').innerHTML =
  '<div style="font-size:44px;font-weight:800;color:'+color+';line-height:1">'+pct+'%</div>'+
  '<div style="font-size:13px;color:var(--muted);margin-top:6px">최근 '+atts.length+'문제 정답률</div>'+
@@ -706,53 +644,7 @@ if (window._sampleStateInjected) {
  try { renderGauge(); } catch(e){ console.warn('[pro] gauge', e); }
  try { renderTrend(); } catch(e){ console.warn('[pro] trend', e); }
 })();
-</script>
-<script>
-// Trial-aware paywall banner update (PMP KR style)
-(function(){
- var mode = window._userMode || 'free';
- var days = window._trialDaysRemaining || 0;
- var bnr = document.getElementById('premium-paywall');
- if (!bnr) return;
- if (mode === 'admin' || mode === 'paid') {
- bnr.style.display = 'none';
- return;
- }
- // Build PMP KR style banner: gold gradient + emoji + status text + Smart Store CTA
- var titleHtml, descHtml;
- if (mode === 'trial') {
- titleHtml = ' Trial 기간 중 (' + days + '일 남음) — 통계는 결제 후 표시';
- descHtml = 'Trial 기간 동안 <strong>문제는 자유롭게 풀이</strong>가능합니다. 아래 통계는 <strong>예시 데이터</strong>이며, 결제 후 본인의 실제 학습 통계가 표시됩니다.';
- } else {
- titleHtml = ' 무료 사용자 — 샘플 데이터 미리보기';
- descHtml = '아래 모든 통계는 <strong>예시 데이터</strong>입니다. 유료 전환 후 본인의 실제 학습 데이터가 동일한 형태로 표시됩니다.';
- }
- var storeUrl = bnr.querySelector('a[href*="smartstore.naver.com"]');
- var storeHref = storeUrl ? storeUrl.getAttribute('href') : '#';
- bnr.innerHTML =
- '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">' +
- ' <div style="font-size:1.6rem;color:#92400e;flex-shrink:0">' + (mode === 'trial' ? '' : '') + '</div>' +
- ' <div style="flex:1;min-width:240px;text-align:left">' +
- ' <div style="font-weight:700;color:#78350f;font-size:0.98rem;margin-bottom:4px">' + titleHtml + '</div>' +
- ' <div style="color:#92400e;font-size:0.85rem;line-height:1.5">' + descHtml + '</div>' +
- ' </div>' +
- ' <div style="display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0">' +
- ' <a href="' + storeHref + '" target="_blank" rel="noopener" ' +
- ' style="display:inline-flex;align-items:center;gap:7px;background:#03C75A;color:#fff;padding:9px 18px;border-radius:8px;font-weight:700;font-size:0.88rem;text-decoration:none;white-space:nowrap;">' +
- ' <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M16.273 12.845L7.376 0H0v24h7.727V11.155l8.897 12.845H24V0h-7.727z"/></svg>' +
- ' ' + (mode === 'trial' ? '유료 전환' : '네이버 스마트스토어 구매') +
- ' </a>' +
- ' </div>' +
- '</div>';
- bnr.style.display = 'block';
- bnr.style.background = 'linear-gradient(90deg,#fef3c7,#fde68a)';
- bnr.style.borderLeft = '4px solid #f59e0b';
- bnr.style.borderTop = 'none';
- bnr.style.borderRight = 'none';
- bnr.style.borderBottom = 'none';
- bnr.style.borderRadius = '8px';
- bnr.style.textAlign = 'left';
+
 })();
 </script>
-</body>
-</html>
+</body></html>

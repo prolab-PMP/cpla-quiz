@@ -44,7 +44,7 @@
 </head>
 <body>
 <script src="data/problems.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=study3"></script>
 <script>CPLA.renderHeader('years');</script>
 
 <main class="container">
@@ -56,7 +56,9 @@
  <div class="grid cols-4" id="year-grid"></div>
 </main>
 
-<script>const ps = CPLA.getProblems();
+<script>(async function(){
+ await window.__ACCESS_READY__;
+ const ps = CPLA.getProblems();
  const byYear = {};
  ps.forEach(p => { (byYear[p.year] = byYear[p.year] || []).push(p); });
  const years = Object.keys(byYear).sort((a,b)=>b.localeCompare(a));
@@ -87,6 +89,7 @@
  <div class="progress"><i style="width:${stats.progress}%"></i></div>
  </a>`;
  }).join('');
+})();
 </script>
 <script>CPLA.renderFooter();</script>
 </body>

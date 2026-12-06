@@ -121,14 +121,12 @@ if (usePg) {
       return r.rows[0] || null;
     },
     async createUser({ email, password_hash, is_admin, referrer_email }) {
-      // 가입 직후 자동 7일 Premium trial 부여 (PMP KR pattern)
       const now = new Date();
-      const trialEnd = new Date(now.getTime() + 7 * 86400000);
       const r = await pool.query(
         `INSERT INTO users (email, password_hash, is_admin, referrer_email,
                             is_premium, premium_until, validity_start)
          VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
-        [email, password_hash, !!is_admin, referrer_email || null, true, trialEnd, now]
+        [email, password_hash, !!is_admin, referrer_email || null, false, null, null]
       );
       return r.rows[0];
     },
@@ -232,15 +230,13 @@ if (usePg) {
     async getUserByEmail(email) { return store.users.find(u => u.email === email) || null; },
     async getUserById(id) { return store.users.find(u => u.id === id) || null; },
     async createUser({ email, password_hash, is_admin, referrer_email }) {
-      // 가입 직후 자동 7일 Premium trial 부여 (PMP KR pattern)
       const now = new Date();
-      const trialEnd = new Date(now.getTime() + 7 * 86400000);
       const u = {
         id: store.nextId++, email, password_hash,
         is_admin: !!is_admin,
-        is_premium: true,
-        premium_until: trialEnd.toISOString(),
-        validity_start: now.toISOString(),
+        is_premium: false,
+        premium_until: null,
+        validity_start: null,
         referrer_email: referrer_email || null,
         admin_note: '',
         created_at: now.toISOString(),
@@ -424,7 +420,7 @@ app.post('/api/signup', async (req, res) => {
     const u = await db.createUser({ email: em, password_hash: hash, is_admin: isAdmin, referrer_email: validRef });
     req.session.userId = u.id;
     sendSignupNotification(em).catch(()=>{});
-    res.json({ ok: true, user: { email: u.email, is_admin: !!u.is_admin, isPremiumActive: true, isTrial: !u.is_admin, trialDaysRemaining: u.is_admin ? 0 : 7 } });
+    res.json({ ok: true, user: { email: u.email, is_admin: !!u.is_admin, isPremiumActive: false, isTrial: false, trialDaysRemaining: 0 } });
   } catch (e) { console.error(e); res.status(500).json({ error: '가입 중 오류가 발생했습니다.' }); }
 });
 
@@ -617,52 +613,36 @@ function computeFullSubjectKeywords(problems) {
   return result;
 }
 
-function filterForFree(problems) {
-  // 무료: 과목별 최근 50문제 (연도 내림차순 → 번호 내림차순)
-  const bySubject = {};
-  for (const p of problems) {
-    (bySubject[p.subject] = bySubject[p.subject] || []).push(p);
-  }
-  const filtered = [];
-  for (const s of Object.keys(bySubject)) {
-    const sorted = bySubject[s].slice().sort((a,b) => {
-      if (a.year !== b.year) return b.year.localeCompare(a.year);
-      return b.num - a.num;
-    });
-    filtered.push(...sorted.slice(0, 50).map(({ exp2, ...rest }) => rest)); // 보강 해설(exp2)은 프리미엄 전용
-  }
-  return filtered;
-}
+const YEARS = [...new Set(ALL_PROBLEMS.map(p => Number(p.year)).filter(Number.isFinite))].sort((a, b) => b - a);
+const LATEST_YEAR = YEARS[0] || null;
+const RECENT_PROBLEMS = ALL_PROBLEMS.filter(p => Number(p.year) === LATEST_YEAR);
+const YEARS_INDEX = YEARS.map(year => ({ year, count: ALL_PROBLEMS.filter(p => Number(p.year) === year).length }));
+const RECENT_KEYWORDS = computeFullSubjectKeywords(RECENT_PROBLEMS);
+const ALL_KEYWORDS = computeFullSubjectKeywords(ALL_PROBLEMS);
 
-function getAllowedKeywordsForFree(problems) {
-  // 키워드 빈도를 계산하고 정렬(과목별 3~5위)
-  const bySubjectKw = {};
-  for (const p of problems) {
-    const s = p.subject;
-    if (!bySubjectKw[s]) bySubjectKw[s] = {};
-    for (const k of (p.keywords || [])) bySubjectKw[s][k] = (bySubjectKw[s][k]||0) + 1;
-  }
-  const allowed = new Set();
-  for (const s of Object.keys(bySubjectKw)) {
-    const sorted = Object.entries(bySubjectKw[s]).sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    // rank 3~5 (0-indexed: 2,3,4)
-    const mid = sorted.slice(2, 5).map(x => x[0]);
-    mid.forEach(k => allowed.add(k));
-  }
-  return allowed;
+function availableProblems(req) {
+  return isFullAccess(req) ? ALL_PROBLEMS : RECENT_PROBLEMS;
 }
-
+function studyScope(req) {
+  return { account: req.user ? String(req.user.id) : 'guest', full: isFullAccess(req), latestYear: LATEST_YEAR };
+}
 app.get('/api/problems', (req, res) => {
-  const totalCount = ALL_PROBLEMS.length;
-  const fullSubjectKeywords = computeFullSubjectKeywords(ALL_PROBLEMS);
-  if (!req.user) return res.json({ problems: [], allowedKeywords: null, user: null, locked: 'login', totalCount, fullSubjectKeywords });
-  if (req.user.isPremiumActive || req.user.is_admin) {
-    return res.json({ problems: ALL_PROBLEMS, allowedKeywords: null, user: { email: req.user.email, is_admin: !!req.user.is_admin, isPremiumActive: true }, totalCount , fullSubjectKeywords });
-  }
-  // 무료 사용자
-  const filtered = filterForFree(ALL_PROBLEMS);
-  const allowedKeywords = Array.from(getAllowedKeywordsForFree(ALL_PROBLEMS));
-  res.json({ problems: filtered, allowedKeywords, user: { email: req.user.email, is_admin: false, isPremiumActive: false }, totalCount , fullSubjectKeywords });
+  const scope = studyScope(req);
+  res.set('Cache-Control', 'private, no-store');
+  res.json({ problems: availableProblems(req), allowedKeywords: null, user: accessInfo(req),
+    totalCount: ALL_PROBLEMS.length, fullSubjectKeywords: scope.full ? ALL_KEYWORDS : RECENT_KEYWORDS, scope });
+});
+app.get('/api/study-overview', async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const scope = studyScope(req);
+  const available = availableProblems(req);
+  try {
+    const attempts = req.user ? (await db.getUserState(req.user.id)).attempts : null;
+    const solved = attempts && available.map(p => attempts[p.key]).filter(Boolean);
+    res.json({ scope, years: YEARS_INDEX, total: available.length,
+      keys: req.user ? undefined : available.map(p => p.key),
+      solved: solved ? solved.length : null, correct: solved ? solved.filter(a => a.correct).length : null });
+  } catch (error) { res.status(503).json({ error: '학습현황을 불러오지 못했습니다.' }); }
 });
 
 // ─── 2차(논술)·3차(면접) 기출 API ───
@@ -672,7 +652,7 @@ function loadJson(name) {
 }
 const EXAM2 = loadJson('exam2.json');
 const EXAM3 = loadJson('exam3.json');
-function isFullAccess(req) { return !!(req.user && (req.user.isPremiumActive || req.user.is_admin)); }
+function isFullAccess(req) { return !!(req.user && (req.user.is_admin || (req.user.isPremiumActive && !req.user.isTrial))); }
 function accessInfo(req) {
   return req.user ? { email: req.user.email, isPremiumActive: !!req.user.isPremiumActive, is_admin: !!req.user.is_admin } : null;
 }
@@ -715,21 +695,20 @@ app.get('/api/exam3', (req, res) => {
 // ─── /data/problems.js 동적 라우트 (정적 미들웨어보다 위에 위치) ───
 // 무료/비로그인이 정적 파일로 전체 ALL_PROBLEMS을 받는 우회 차단
 app.get('/data/problems.js', (req, res) => {
-  let problems = [];
-  if (req.user) {
-    if (req.user.isPremiumActive || req.user.is_admin) {
-      problems = ALL_PROBLEMS;
-    } else {
-      problems = filterForFree(ALL_PROBLEMS);
-    }
-  }
+  const problems = availableProblems(req);
   res.set('Content-Type', 'application/javascript; charset=utf-8');
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   res.set('Pragma', 'no-cache');
-  res.send('window.PROBLEMS = ' + JSON.stringify(problems) + ';');
+  res.send('window.__STUDY_SCOPE__ = ' + JSON.stringify(studyScope(req)) + ';window.PROBLEMS = ' + JSON.stringify(problems) + ';');
 });
 
 // ─── 검색 유입용 공개 기출문제·해설 페이지(/q) + 동적 sitemap ───
+app.get('/q/:year(\\d{4})/:subject/:num(\\d+)', (req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  const year = Number(req.params.year);
+  if (!YEARS.includes(year) || year === LATEST_YEAR || isFullAccess(req)) return next();
+  res.redirect(302, '/exam.html?mode=year&year=' + year);
+});
 try {
   require('./seo')(app, ALL_PROBLEMS, { host: PRIMARY_HOST, exam: '공인노무사', level: '1차', roundOf: y => `제${Number(y)-1991}회` });
 } catch (e) { console.error('[SEO]', e.message); }
@@ -744,7 +723,7 @@ for (const dir of STATIC_DIRS) {
   }));
 }
 const ALLOWED_ROOT_FILES = new Set([
-  'index.html', 'login.html', 'signup.html', 'dashboard.html', 'exam.html',
+  'study-tools.js', 'index.html', 'login.html', 'signup.html', 'dashboard.html', 'exam.html',
   'admin.html', 'subjects.html', 'years.html', 'exam2.html', 'interview.html', 'dashboard2.html',
   'manifest.json', 'service-worker.js', 'robots.txt', 'sitemap.xml',
   'llms.txt', 'favicon.ico', 'ads.txt',
