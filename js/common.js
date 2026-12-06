@@ -18,11 +18,12 @@
  }
 
  // ---- 데이터 유틸 ----
- const STORE_KEY = "cpla_study_state_v1";
+ const LEGACY_KEY = "cpla_study_state_v1";
+ const stateKey = () => window.__STUDY_SCOPE__ ? LEGACY_KEY + ':' + window.__STUDY_SCOPE__.account : LEGACY_KEY;
 
  function loadState(){
  try{
- const raw = localStorage.getItem(STORE_KEY);
+ const raw = localStorage.getItem(stateKey());
  if(!raw) return defaultState();
  const s = JSON.parse(raw);
  return Object.assign(defaultState(), s);
@@ -41,7 +42,7 @@
  };
  }
  function saveState(s){
- localStorage.setItem(STORE_KEY, JSON.stringify(s));
+ localStorage.setItem(stateKey(), JSON.stringify(s));
  }
 
  // ---- 필터 ----
@@ -58,6 +59,7 @@
  const r = await fetch('/api/problems', { credentials:'same-origin' });
  const j = await r.json();
  window.__ACCESS__ = j;
+ if (j.scope) window.__STUDY_SCOPE__ = j.scope;
  if (Array.isArray(j.problems)) window.__FILTERED_PROBLEMS__ = j.problems;
  return j;
  } catch(e){ console.warn('[ACCESS] /api/problems fetch 실패', e); return null; }
@@ -160,7 +162,7 @@
  // ---- 진도율 커버리지 (ring + bars 용) ----
  function computeCoverage(problems){
  const state = loadState();
- const seenAll = Object.keys(state.attempts).length;
+ const seenAll = problems.filter(p => state.attempts[p.key]).length;
  const totalAll = problems.length;
  const coveragePct = totalAll ? (seenAll/totalAll*100) : 0;
  const subjects = [...new Set(problems.map(p=>p.subject))];
@@ -288,7 +290,7 @@
  <a href="exam2.html" ${active==='exam2'?'class="active" aria-current="page"':''}><span class="l">2차 논술</span><span class="s">2차논술</span></a>
  <a href="dashboard2.html" ${active==='dashboard2'?'class="active" aria-current="page"':''}><span class="l">2차 분석</span><span class="s">2차분석</span></a>
  <a href="interview.html" ${active==='interview'?'class="active" aria-current="page"':''}><span class="l">3차 면접</span><span class="s">3차면접</span></a>
- <a href="dashboard.html" ${active==='dashboard'?'class="active" aria-current="page"':''}><span class="l">학습통계</span><span class="s">통계</span></a>
+ <a href="dashboard.html" ${active==='dashboard'?'class="active" aria-current="page"':''}><span class="l">학습현황</span><span class="s">통계</span></a>
  </nav>
  <div class="header-actions">
  <div id="auth-slot" style="display:flex;gap:6px;align-items:center"></div>
@@ -439,7 +441,7 @@
  <a class="btn sm primary" href="signup.html">가입</a>`;
  } else {
  const badge = u.is_admin ? '<span class="chip purple">관리자</span>'
- : (u.isPremiumActive ? '<span class="chip green">Premium</span>' : '<span class="chip">무료</span>');
+ : (u.isPremiumActive && !u.isTrial ? '<span class="chip green">Premium</span>' : '<span class="chip">무료</span>');
  slot.innerHTML = `
  <span class="desc" style="font-size:12px;margin-right:4px">${u.email}</span>
  ${badge}
@@ -480,7 +482,7 @@
  pushToServer('/api/state/attempt', { key, answer, correct, ts });
  },
  resetAll(){
- localStorage.removeItem(STORE_KEY);
+ localStorage.removeItem(stateKey());
  // 로그인 상태면 서버 기록도 초기화 요청
  pushToServer('/api/state/reset', null);
  },
