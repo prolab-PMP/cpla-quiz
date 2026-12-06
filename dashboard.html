@@ -43,18 +43,18 @@
 <link rel="apple-touch-icon" href="images/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="공인노무사">
-<style>.wx-dashboard{border-radius:14px;border-left:5px solid #28697c;background:#eaf3f4;color:#213e49;padding:20px 24px;margin:16px 0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.wx-dashboard h1{font-size:28px;margin:3px 0}.wx-dashboard p{margin:0;font-size:14px}.wx-dashboard a{background:#18475e;color:#fff;text-decoration:none;border-radius:7px;padding:10px 15px;font-weight:bold}#summary-cards .card h3{font-variant-numeric:tabular-nums}</style></head>
+<style>.wx-dashboard{border-radius:14px;border-left:5px solid #28697c;background:#eaf3f4;color:#213e49;padding:20px 24px;margin:16px 0 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.wx-dashboard h1{font-size:28px;margin:3px 0}.wx-dashboard p{margin:0;font-size:14px}.wx-dashboard a{background:#18475e;color:#fff;text-decoration:none;border-radius:7px;padding:10px 15px;font-weight:bold}#summary-cards .card h3{font-variant-numeric:tabular-nums}</style><style>.wx-dashboard [hidden],#btn-reset-all[hidden]{display:none!important}</style></head>
 <body>
 <script src="data/problems.js"></script>
-<script src="js/common.js?v=study3"></script>
+<script src="js/common.js?v=display4"></script>
 <script>CPLA.renderHeader('dashboard');</script>
 
 
 
 <main class="container">
  <section class="wx-dashboard">
-   <div><small id="wx-dash-scope">내 풀이 기록</small><h1>내 학습현황</h1><p id="wx-dash-desc">과목별 진도, 정답률과 다시 풀 오답을 확인하세요.</p></div>
-   <a href="index.html#membership" id="wx-dash-buy">유료 이용권 보기 →</a>
+   <div><small id="wx-dash-scope">내 풀이 기록</small><h1 id="wx-dash-title">학습현황</h1><p id="wx-dash-desc">과목별 진도, 정답률과 다시 풀 오답을 확인하세요.</p></div>
+   <a href="index.html#membership" id="wx-dash-buy" hidden>3개월 이용권 보기 →</a>
  </section>
  <!-- 요약 -->
  <div class="grid" id="summary-cards" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px"></div>
@@ -117,7 +117,7 @@
  <button class="tab-btn" data-tab="bookmark">북마크</button>
  <button class="tab-btn" data-tab="recent">최근 풀이</button>
  <div style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-<button class="btn sm danger" id="btn-reset-all">전체 기록 초기화</button>
+<button class="btn sm danger" id="btn-reset-all" hidden>전체 기록 초기화</button>
  </div>
  </div>
  <div id="tab-body"></div>
@@ -126,21 +126,49 @@
 (async function () {
  await window.__ACCESS_READY__;
  const scope = window.__STUDY_SCOPE__ || {};
- const view = document.getElementById('wx-dash-scope');
- view.textContent = scope.full ? '유료 이용권 · 전 회차' : (scope.latestYear ? scope.latestYear + '년 · 최근 1개년 무료' : '최근 1개년 무료');
- document.getElementById('wx-dash-buy').hidden = !!scope.full;
- if (scope.account === 'guest') document.getElementById('wx-dash-desc').textContent = '이 기기에 저장된 최근 1개년의 진도와 오답입니다.';
- const allowed = new Set(CPLA.getProblems().map(p => p.key));
+ const demo = !scope.full;
+ const ps = CPLA.getProblems();
+ const sampleSort = {review:'added',fav:'added'};
+ function sampleState(problems) {
+   let seed=1729;
+   const random = () => ((seed = (Math.imul(seed,1664525)+1013904223) >>> 0) / 4294967296);
+   const order = [...problems];
+   for (let i = order.length-1; i>0; i--) {
+     const j = Math.floor(random()*(i+1));
+     [order[i],order[j]]=[order[j],order[i]];
+   }
+   const attempts={},bookmarks={};
+   const now=Date.now();
+   for (const [i,p] of order.slice(0,Math.ceil(order.length*.64)).entries()) {
+     const valid = p.answer===12345 ? p.choices.map((_,j)=>j+1) : [].concat(p.answer).map(Number);
+     const other = p.choices.map((_,j)=>j+1).filter(n=>!valid.includes(n));
+     const correct = !other.length || random()<.76;
+     const answer = (correct ? valid : other)[0];
+     const ts = now-i*120000-Math.floor(random()*21)*86400000;
+     attempts[p.key]={answer,correct,ts};
+     if(i%7===0) bookmarks[p.key]=ts;
+   }
+   return {attempts,bookmarks,sortPref:sampleSort,resume:null};
+ }
+ const sample = demo ? sampleState(ps) : null;
+ const allowed = new Set(ps.map(p=>p.key));
  function visibleState() {
+   if (demo) return sample;
    const raw = CPLA.loadState();
    const scoped = map => Object.fromEntries(Object.entries(map || {}).filter(([key]) => allowed.has(key)));
    return {...raw, attempts:scoped(raw.attempts), bookmarks:scoped(raw.bookmarks)};
  }
-const ps = CPLA.getProblems();
+ document.getElementById('wx-dash-scope').textContent = demo ? '예시 데이터' : '유료 이용권 · 전 회차';
+ document.getElementById('wx-dash-title').textContent = demo ? '학습현황 데모' : '내 학습현황';
+ document.getElementById('wx-dash-desc').textContent = demo
+   ? '예시 풀이 기록으로 진도와 오답노트를 살펴보세요. 3개월 이용권으로 내 전 회차 학습현황을 볼 수 있습니다.'
+   : '내 풀이 기록으로 전 회차 진도, 정답률과 오답을 확인하세요.';
+ document.getElementById('wx-dash-buy').hidden = !demo;
+ document.getElementById('btn-reset-all').hidden = demo;
 const state = visibleState();
 
 // 요약 카드
-const totalStats = CPLA.calcStats(ps);
+const totalStats = CPLA.calcStats(ps,state);
 document.getElementById('summary-cards').innerHTML = `
  <div class="card"><div class="icon-badge ib-blue"></div>
  <h3>${totalStats.solved}<span style="font-size:14px;color:var(--muted);margin-left:4px">/ ${totalStats.total}</span></h3>
@@ -163,7 +191,7 @@ Chart.defaults.font.size = 12;
 const subjects = [...new Set(ps.map(p=>p.subject))];
 const subjectData = subjects.map(s => {
  const list = ps.filter(p=>p.subject===s);
- const stats = CPLA.calcStats(list);
+ const stats = CPLA.calcStats(list,state);
  return {subject:s, ...stats};
 });
 new Chart(document.getElementById('chart-subject'), {
@@ -188,7 +216,7 @@ new Chart(document.getElementById('chart-subject'), {
 const years = [...new Set(ps.map(p=>p.year))].sort();
 const yearData = years.map(y => {
  const list = ps.filter(p=>p.year===y);
- const stats = CPLA.calcStats(list);
+ const stats = CPLA.calcStats(list,state);
  return {year:y, ...stats};
 });
 new Chart(document.getElementById('chart-year'), {
@@ -256,7 +284,7 @@ let currentTab = 'wrong';
 function renderTab(tab){
  currentTab = tab;
  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
- const s = CPLA.loadState();
+ const s = visibleState();
  let rows = [];
  if(tab === 'wrong'){
  rows = ps.filter(p =>s.attempts[p.key] && !s.attempts[p.key].correct);
@@ -270,8 +298,8 @@ function renderTab(tab){
  // 정렬 적용 (wrong/bookmark만 — recent는 이미 ts desc)
  if (tab === 'wrong' || tab === 'bookmark') {
  const kind = tab === 'wrong' ? 'review' : 'fav';
- const pref = CPLA.getSortPref()[kind] || 'added';
- rows = CPLA.sortProblems(rows, pref);
+ const pref = (demo ? sampleSort : CPLA.getSortPref())[kind] || 'added';
+ rows = CPLA.sortProblems(rows, pref, s);
  }
  if(rows.length === 0){
  document.getElementById('tab-body').innerHTML = `
@@ -284,7 +312,7 @@ function renderTab(tab){
  let sortBar = '';
  if (tab === 'wrong' || tab === 'bookmark') {
  const kind = tab === 'wrong' ? 'review' : 'fav';
- const cur = CPLA.getSortPref()[kind] || 'added';
+ const cur = (demo ? sampleSort : CPLA.getSortPref())[kind] || 'added';
  sortBar = `
  <div style="margin:0 0 12px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px">정렬:
  <span class="sort-tabs">
@@ -331,7 +359,8 @@ function renderTab(tab){
  e.stopPropagation();
  const mode = btn.dataset.sort;
  const kind = currentTab === 'wrong' ? 'review' : 'fav';
- CPLA.setSortPref(kind, mode);
+ if (demo) sampleSort[kind] = mode;
+ else CPLA.setSortPref(kind, mode);
  renderTab(currentTab);
  };
  });
@@ -343,6 +372,7 @@ document.querySelectorAll('.tab-btn').forEach(b =>b.onclick = () =>renderTab(b.d
 renderTab('wrong');
 
 document.getElementById('btn-reset-all').onclick = () => {
+ if(demo) return;
  if(!confirm('모든 풀이 기록과 북마크를 삭제할까요? 되돌릴 수 없습니다.')) return;
  CPLA.resetAll();
  location.reload();
