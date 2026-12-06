@@ -449,17 +449,25 @@ body.th-white .nav{background:#fffefaeb}
 .progress-preview .preview-chart>[data-chart="bars"]:not([hidden]),.progress-preview .preview-chart>[data-chart="ratio"]:not([hidden]){display:flex}
 .progress-preview .preview-chart>[hidden]{display:none!important}
 @media(max-width:700px){.progress-preview .preview-trend .preview-chart{height:24px}}
+#sec-shelf{scroll-margin-top:100px}
+#shelf-title:focus{outline:none}
+.year-picker{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:18px 0;color:#25484e}
+.year-picker .year-controls{display:flex;flex-wrap:nowrap;align-items:center;gap:10px}
+.year-controls button,.year-controls select{font:inherit;color:inherit;background:#fffdf8;border:1px solid #b8cbc7;border-radius:10px;min-height:44px;cursor:pointer}
+.year-controls select{font-size:clamp(21px,3.2vw,32px);font-weight:750;padding:3px 12px}
+.year-controls button{width:44px;font-size:23px}.year-controls button:disabled{opacity:.3;cursor:default}
+.year-picker p{font-size:13px;margin:0;text-align:center}.year-picker strong{font-size:15px}.chosen-row a{white-space:nowrap}
 </style></head>
 <body class="th-white cv-a">
-<header class="nav"><div class="wrap"><a class="brand" href="/">wayexam <small class="bx">공인노무사</small></a><ul><li><a href="subjects.html">과목·키워드</a></li><li><a href="years.html">연도별</a></li><li><a href="exam2.html">2차 논술</a></li><li><a href="dashboard2.html">2차 분석</a></li><li><a href="interview.html">3차 면접</a></li><li><a href="dashboard.html">학습현황</a></li></ul><div class="act"><a class="btn" id="nav-login" href="login.html">로그인</a><a class="btn" id="nav-signup" href="signup.html">회원가입</a></div></div></header>
+<header class="nav"><div class="wrap"><a class="brand" href="/">wayexam <small class="bx">공인노무사</small></a><ul><li><a href="subjects.html">과목·키워드</a></li><li><a href="years.html" data-shelf-mode="years">연도별</a></li><li><a href="exam2.html">2차 논술</a></li><li><a href="dashboard2.html">2차 분석</a></li><li><a href="interview.html">3차 면접</a></li><li><a href="dashboard.html">학습현황</a></li></ul><div class="act"><a class="btn" id="nav-login" href="login.html">로그인</a><a class="btn" id="nav-signup" href="signup.html">회원가입</a></div></div></header>
 <main>
 <section class="hero"><div class="wrap"><div class="hero-copy"><h1><span>고빈도 출제 키워드 기반,</span> <span>취약분야 분석 및 오답노트로 한방에 합격.</span></h1><p>공인노무사 1차 14개년 기출을 출제 빈도순으로 풉니다.</p></div><div class="glass-seat"><a id="progress-preview" class="progress-preview" href="dashboard.html"><span class="preview-head"><strong id="preview-label">학습현황</strong><small id="preview-tag" hidden></small></span>
  <span class="preview-body"><span class="preview-wheel"><svg viewBox="0 0 120 120" class="ring" aria-hidden="true"><circle cx="60" cy="60" r="50" class="rg"/><circle cx="60" cy="60" r="50" class="rf" id="preview-ring" style="--r:0"/></svg><span class="ring-n"><b id="preview-percent">—</b><small>진도</small></span></span>
  <span class="preview-trend" id="preview-detail"><b id="preview-subject">전체</b><span class="preview-chart" id="preview-chart" role="img"><span class="preview-bars" data-chart="bars" id="preview-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-chart="line" hidden><svg class="trend-line" viewBox="0 0 96 27" preserveAspectRatio="none" aria-hidden="true"><polyline id="week-line"/><g id="week-points" fill="#517f81"><circle r="1.8"/><circle r="1.8"/><circle r="1.8"/><circle r="1.8"/><circle r="1.8"/><circle r="1.8"/><circle r="1.8"/></g></svg></span><span class="trend-ratio" data-chart="ratio" hidden><i></i><i></i></span></span><small id="chart-caption">최근 7일 풀이</small></span></span>
  <span class="preview-records"><span><small>푼 문제</small><b id="preview-solved">—</b></span><span><small>정답률</small><b id="preview-accuracy">—</b></span></span>
- <span class="preview-link">학습현황 보기 ↗</span></a></div><div class="hero-actions" role="navigation" aria-label="학습 선택"><div class="acts"><a class="btn btn--p" id="cta-main" href="exam.html?mode=subject&amp;subject=%EB%85%B8%EB%8F%99%EB%B2%951" aria-label="노동법Ⅰ 바로 풀기">기출 바로 풀기</a><a class="btn" href="subjects.html#subject-grid">과목 선택</a></div><div class="qk"><a href="exam.html?mode=year&amp;year=2026">2026년 최신 기출</a><a href="#mock">기출 조합 모의고사</a><a href="#yearbook">기출 연감</a><a href="subjects.html#keyword-search">키워드로 찾기</a><a href="exam.html?wrong=1">오답노트</a></div><a class="wx-buy" href="#membership">3개월 이용권 구매</a></div></div>
+ <span class="preview-link">학습현황 보기 ↗</span></a></div><div class="hero-actions" role="navigation" aria-label="학습 선택"><div class="acts"><a class="btn btn--p" id="cta-main" href="exam.html?mode=subject&amp;subject=%EB%85%B8%EB%8F%99%EB%B2%951" aria-label="노동법Ⅰ 바로 풀기">기출 바로 풀기</a><a class="btn" href="#sec-shelf" data-shelf-mode="subjects">과목 선택</a></div><div class="qk"><a href="exam.html?mode=year&amp;year=2026">2026년 최신 기출</a><a href="#mock">기출 조합 모의고사</a><a href="#yearbook">기출 연감</a><a href="subjects.html#keyword-search">키워드로 찾기</a><a href="exam.html?wrong=1">오답노트</a></div><a class="wx-buy" href="#membership">3개월 이용권 구매</a></div></div>
  <script type="application/json" id="preview-data">[{"name": "전체", "total": 2370, "solved": 1516, "correct": 1289, "week": [45, 20, 19, 59, 40, 38, 48]}, {"name": "노동법Ⅰ", "total": 395, "solved": 252, "correct": 166, "week": [32, 8, 31, 38, 25, 49, 59]}, {"name": "노동법Ⅱ", "total": 395, "solved": 225, "correct": 151, "week": [50, 17, 22, 49, 54, 19, 16]}, {"name": "민법", "total": 395, "solved": 150, "correct": 116, "week": [25, 55, 24, 26, 54, 12, 50]}, {"name": "사회보험법", "total": 395, "solved": 181, "correct": 105, "week": [9, 11, 59, 51, 17, 52, 31]}, {"name": "경영학", "total": 395, "solved": 225, "correct": 164, "week": [8, 34, 50, 53, 24, 23, 48]}, {"name": "경제학", "total": 395, "solved": 280, "correct": 199, "week": [57, 53, 53, 42, 50, 25, 15]}]</script></section>
-<section class="liquid-section" id="sec-shelf"><div class="wrap"><div class="liquid-shell"><div class="liquid-scene"><header><small>공인노무사 · 1차</small><h2>과목별 기출문제</h2><p id="shelf-help">표지를 눌러 과목을 펼쳐보세요.</p></header>
+<section class="liquid-section" id="sec-shelf"><div class="wrap"><div class="liquid-shell"><div class="liquid-scene"><header><small>공인노무사 · 1차</small><h2 id="shelf-title" tabindex="-1">과목별 기출문제</h2><p id="shelf-help">표지를 눌러 과목을 펼쳐보세요.</p></header>
  <div class="liquid-rail" id="liquid-books" role="group" aria-label="과목 표지 선택"><button type="button" class="liquid-book" aria-controls="book-reader" aria-expanded="false" data-book="0" aria-label="노동법 Ⅰ 펼쳐보기" aria-pressed="true"><span class="book-volume" style="--hue:0deg"><span class="book-face"><img class="jacket-photo" src="images/clothbound.webp" width="428" height="642" alt=""><span class="book-title"><span class="cover-line">노동법 </span><span class="cover-line">Ⅰ</span></span></span></span></button><button type="button" class="liquid-book" aria-controls="book-reader" aria-expanded="false" data-book="1" aria-label="노동법 Ⅱ 펼쳐보기" aria-pressed="false"><span class="book-volume" style="--hue:-75deg"><span class="book-face"><img class="jacket-photo" src="images/clothbound.webp" width="428" height="642" alt=""><span class="book-title"><span class="cover-line">노동법 </span><span class="cover-line">Ⅱ</span></span></span></span></button><button type="button" class="liquid-book" aria-controls="book-reader" aria-expanded="false" data-book="2" aria-label="민법 펼쳐보기" aria-pressed="false"><span class="book-volume" style="--hue:177deg"><span class="book-face"><img class="jacket-photo" src="images/clothbound.webp" width="428" height="642" alt=""><span class="book-title"><span class="cover-line">민법</span></span></span></span></button><button type="button" class="liquid-book" aria-controls="book-reader" aria-expanded="false" data-book="3" aria-label="사회보험법 펼쳐보기" aria-pressed="false"><span class="book-volume" style="--hue:64deg"><span class="book-face"><img class="jacket-photo" src="images/clothbound.webp" width="428" height="642" alt=""><span class="book-title"><span class="cover-line">사회</span><span class="cover-line">보험법</span></span></span></span></button><button type="button" class="liquid-book" aria-controls="book-reader" aria-expanded="false" data-book="4" aria-label="경영학개론 펼쳐보기" aria-pressed="false"><span class="book-volume" style="--hue:-174deg"><span class="book-face"><img class="jacket-photo" src="images/clothbound.webp" width="428" height="642" alt=""><span class="book-title"><span class="cover-line">경영학</span><span class="cover-line">개론</span></span></span></span></button><button type="button" class="liquid-book" aria-controls="book-reader" aria-expanded="false" data-book="5" aria-label="경제학원론 펼쳐보기" aria-pressed="false"><span class="book-volume" style="--hue:-30deg"><span class="book-face"><img class="jacket-photo" src="images/clothbound.webp" width="428" height="642" alt=""><span class="book-title"><span class="cover-line">경제학</span><span class="cover-line">원론</span></span></span></span></button></div>
  <section class="book-reader" id="book-reader" hidden aria-labelledby="reader-name">
    <div class="reader-toolbar"><button type="button" id="reader-close">‹ 책장으로</button><div><button type="button" id="reader-prev" aria-label="이전 과목">‹</button><span id="book-position"></span><button type="button" id="reader-next" aria-label="다음 과목">›</button></div></div>
@@ -468,10 +476,12 @@ body.th-white .nav{background:#fffefaeb}
      <section class="reader-paper"><h4>고빈도 키워드</h4><div class="reader-links" id="book-keywords"></div><a id="reader-start" class="reader-start" href="exam.html">이 과목 풀기 →</a></section>
    </div>
  </section>
- <nav id="shelf-nav" class="liquid-nav" aria-label="기출 학습 방식"><a href="#liquid-books" aria-current="location">과목별</a><a href="#yearbook">연도별</a><a href="exam.html?wrong=1">오답노트</a></nav></div>
+ <section class="year-picker" id="shelf-years" hidden aria-label="시험 연도 선택"><strong id="year-edition"></strong><div class="year-controls"><button type="button" id="year-older" aria-label="이전 연도">‹</button><select id="shelf-year-select" aria-label="시험 연도"><option value="2026" data-count="240">2026년</option><option value="2025" data-count="240">2025년</option><option value="2024" data-count="240">2024년</option><option value="2023" data-count="150">2023년</option><option value="2022" data-count="150">2022년</option><option value="2021" data-count="150">2021년</option><option value="2020" data-count="150">2020년</option><option value="2019" data-count="150">2019년</option><option value="2018" data-count="150">2018년</option><option value="2017" data-count="150">2017년</option><option value="2016" data-count="150">2016년</option><option value="2015" data-count="150">2015년</option><option value="2014" data-count="150">2014년</option><option value="2013" data-count="150">2013년</option></select><button type="button" id="year-newer" aria-label="다음 연도">›</button></div><p id="year-access"></p></section>
+ <nav id="shelf-nav" class="liquid-nav" aria-label="기출 학습 방식"><a href="#liquid-books" data-shelf-mode="subjects" aria-current="location">과목별</a><a href="years.html" data-shelf-mode="years">연도별</a><a href="exam.html?wrong=1">오답노트</a></nav></div>
+ <div class="chosen-row" id="year-row" hidden><div><small>선택한 회차</small><strong id="year-summary" aria-live="polite"></strong></div><a id="year-start" href="years.html">이 회차 풀기 →</a></div>
  <div class="chosen-row" id="chosen-row"><div><small>선택한 과목</small><strong id="chosen-name" aria-live="polite">노동법 Ⅰ</strong></div><a id="chosen-start" href="exam.html?mode=subject&amp;subject=%EB%85%B8%EB%8F%99%EB%B2%951">이 과목 풀기 →</a></div>
  </div></div><script type="application/json" id="bk-data">{"books": [{"s": "노동법1", "d": "노동법 Ⅰ", "sh": "노동법Ⅰ", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#e8735a", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "산업안전보건법", "n": 18}, {"k": "남녀고용평등과일가정양립지원에관한법률", "n": 15}, {"k": "기간제및단시간근로자보호등에관한법령", "n": 15}, {"k": "근로자퇴직급여보장법", "n": 14}, {"k": "근로계약", "n": 13}, {"k": "근로복지기본법", "n": 13}]}, {"s": "노동법2", "d": "노동법 Ⅱ", "sh": "노동법Ⅱ", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#f2b33d", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "노동조합", "n": 39}, {"k": "단체협약", "n": 32}, {"k": "쟁의행위", "n": 27}, {"k": "부당노동행위", "n": 26}, {"k": "노동위원회법", "n": 23}, {"k": "교원노동조합설립및운영에관한법률", "n": 20}]}, {"s": "민법", "d": "민법", "sh": "민법", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#4f9fd1", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "채무", "n": 15}, {"k": "대리", "n": 13}, {"k": "소멸시효", "n": 13}, {"k": "법인", "n": 11}, {"k": "임대차", "n": 10}, {"k": "부당이득", "n": 10}]}, {"s": "사회보험법", "d": "사회보험법", "sh": "사회보험법", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#5fb88a", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "보험료", "n": 28}, {"k": "심사", "n": 16}, {"k": "보험급여", "n": 14}, {"k": "사회보장기본법", "n": 10}, {"k": "자영업자", "n": 10}, {"k": "구직급여", "n": 10}]}, {"s": "경영학", "d": "경영학개론", "sh": "경영학", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#9a7ad8", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "조직", "n": 11}, {"k": "자본", "n": 9}, {"k": "인사평가", "n": 8}, {"k": "마케팅", "n": 7}, {"k": "재무", "n": 5}, {"k": "사회적책임", "n": 5}]}, {"s": "경제학", "d": "경제학원론", "sh": "경제학", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#e05d6f", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "생산함수", "n": 19}, {"k": "수요곡선", "n": 15}, {"k": "임금", "n": 10}, {"k": "효용함수", "n": 9}, {"k": "인플레이션", "n": 8}, {"k": "노동시장", "n": 8}]}], "ny": 14, "fmTitle": "최근 연도별 출제"}</script></section>
-<section id="yearbook" class="wx-almanac"><div class="wrap"><header><h2>기출 연감</h2><a href="years.html">연도별 전체 보기 →</a></header>
+<section id="yearbook" class="wx-almanac"><div class="wrap"><header><h2>기출 연감</h2><a href="years.html" data-shelf-mode="years">연도별 전체 보기 →</a></header>
  <div class="wx-archive-grid"><a class="wx-latest" id="wx-latest" href="exam.html?mode=year&amp;year=2026"><strong id="wx-year">2026</strong><b id="wx-round">제35회</b><span>최근 기출 무료로 풀기 →</span></a><div class="wx-years" id="wx-years" data-round="1991"></div></div></div></section>
  <section id="mock" class="wx-mock"><div class="wrap"><div><h2>기출 조합 모의고사</h2><p>기존 기출에서 과목별로 뽑은 15문항 · 20분 · 제출 후 해설</p></div><form action="exam.html" method="get"><input name="mode" value="mock" type="hidden"><input name="exam" value="1" type="hidden"><label>선택과목 <select name="elective"><option value="경영학">경영학개론</option><option value="경제학">경제학원론</option></select></label><button type="submit" class="wx-button">새 모의고사 시작 →</button></form></div></section>
 <section class="figs" id="sec-figs"><div class="wrap"><div class="fig"><b>2,370<small>문항</small></b><span>정답과 해설 포함</span></div><div class="fig"><b>14<small>개년</small></b><span>2013~2026년 기출</span></div><div class="fig"><b>1,166<small>개</small></b><span>분류 키워드</span></div><div class="fig"><b>6<small>과목</small></b><span>필수 4과목, 선택 2과목</span></div></div></section>
@@ -487,6 +497,62 @@ body.th-white .nav{background:#fffefaeb}
 <script>(async function () {
   const panel = document.getElementById('progress-preview');
   const rows = document.getElementById('wx-years');
+  const shelf = document.getElementById('liquid-books');
+  const picker = document.getElementById('shelf-years');
+  const yearSelect = document.getElementById('shelf-year-select');
+  const tabs = document.getElementById('shelf-nav');
+  const title = document.getElementById('shelf-title');
+  const help = document.getElementById('shelf-help');
+  const yearRow = document.getElementById('year-row');
+  const chosen = document.getElementById('chosen-row');
+  const offset = Number(rows.dataset.round);
+  let yearScope;
+  function displayYear() {
+    const option = yearSelect.selectedOptions[0];
+    if (!option) return;
+    const year = Number(option.value);
+    const locked = yearScope && !yearScope.full && year !== Number(yearScope.latestYear);
+    document.getElementById('year-edition').textContent = '제' + (year - offset) + '회';
+    document.getElementById('year-summary').textContent = year + '년 · ' + option.dataset.count + '문항';
+    document.getElementById('year-access').textContent = locked ? '이 회차는 3개월 이용권으로 풀 수 있어요.' :
+      yearScope && year === Number(yearScope.latestYear) ? '최근 기출은 가입 없이 풀 수 있어요.' : '선택한 회차의 기출문제를 연습하세요.';
+    const start = document.getElementById('year-start');
+    start.href = locked ? '#membership' : 'exam.html?mode=year&year=' + year;
+    start.textContent = locked ? '이용권 보기 →' : '이 회차 풀기 →';
+    document.getElementById('year-older').disabled = yearSelect.selectedIndex >= yearSelect.length - 1;
+    document.getElementById('year-newer').disabled = yearSelect.selectedIndex <= 0;
+  }
+  function switchShelf(mode, scrollToShelf) {
+    const years = mode === 'years';
+    if (!document.getElementById('book-reader').hidden) document.getElementById('reader-close').click();
+    if (years && !shelf.hidden) picker.style.minHeight = Math.ceil(shelf.getBoundingClientRect().height) + 'px';
+    shelf.hidden = chosen.hidden = years;
+    picker.hidden = yearRow.hidden = !years;
+    title.textContent = years ? '연도별 기출문제' : '과목별 기출문제';
+    help.textContent = years ? '풀고 싶은 시험 연도를 고르세요.' : '표지를 눌러 과목을 펼쳐보세요.';
+    tabs.querySelectorAll('[data-shelf-mode]').forEach(link => {
+      if (link.dataset.shelfMode === mode) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+    if (scrollToShelf) {
+      title.focus({preventScroll:true});
+      document.getElementById('sec-shelf').scrollIntoView({block:'start'});
+    }
+  }
+  document.querySelectorAll('[data-shelf-mode]').forEach(link => link.addEventListener('click',event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    switchShelf(link.dataset.shelfMode,!tabs.contains(link));
+  }));
+  yearSelect.addEventListener('change',displayYear);
+  for (const [id, step] of [['year-older',1],['year-newer',-1]]) {
+    document.getElementById(id).addEventListener('click',() => {
+      yearSelect.selectedIndex = Math.max(0,Math.min(yearSelect.length-1,yearSelect.selectedIndex+step));
+      displayYear();
+    });
+  }
+  displayYear();
+  if (location.hash === '#shelf-years') switchShelf('years',true);
   function showPreview(info) {
     const byId = id => document.getElementById(id);
     const paid = info.scope.full;
@@ -585,6 +651,17 @@ body.th-white .nav{background:#fffefaeb}
     const info = await response.json();
     const scope = info.scope;
     const latest = info.years[0];
+    yearScope = scope;
+    if (info.years?.length) {
+      const selected = yearSelect.value;
+      yearSelect.replaceChildren(...info.years.map(item => {
+        const option = new Option(item.year + '년', String(item.year));
+        option.dataset.count = item.count;
+        return option;
+      }));
+      if ([...yearSelect.options].some(option => option.value === selected)) yearSelect.value = selected;
+    }
+    displayYear();
     showPreview(info);
     const setText = (id, text) => { document.getElementById(id).textContent = text; };
     if (!latest) return;

@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="문제풀이 · 공인노무사">
 <meta name="twitter:description" content="기출문제 풀이 및 실시간 채점">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=study-flow1">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -69,7 +69,7 @@
  <div style="display:flex;align-items:center;gap:10px">
  <span class="timer-chip" id="exam-timer">02:30:00</span>
  <button class="btn primary sm" id="btn-final-submit">최종 제출</button>
- <a class="btn sm" href="exam.html?mode=year&year=2026" title="시험 모드 종료" id="btn-exit-exam">시험 모드 종료</a>
+ <a class="btn sm" href="exam.html?mode=year&year=2026" title="시험 모드 종료" id="btn-exit-exam">나가기</a>
  </div>
  </div>
  </div>
@@ -91,7 +91,7 @@
  <div id="exam-root" class="exam-layout" style="display:none">
  <aside class="exam-sidebar">
  <div style="margin-bottom:14px">
- <div id="filter-title" style="font-size:15px;font-weight:800;margin-bottom:4px"></div>
+ <div id="filter-title" tabindex="-1" style="font-size:15px;font-weight:800;margin-bottom:4px"></div>
  <div id="filter-sub" class="desc" style="font-size:12px;color:var(--muted)"></div>
  </div>
 
@@ -106,6 +106,7 @@
 
  <div style="margin-top:16px;display:flex;flex-direction:column;gap:6px">
  <button class="btn sm" id="btn-next-unsolved">▶ 안 푼 문제로</button>
+ <button class="btn" id="btn-grade-all" style="background:var(--success-soft);color:var(--success);border-color:var(--success-line);font-weight:700" title="현재 세트의 모든 문제를 일괄 채점">전체 채점</button>
  <button class="btn sm" id="btn-reset">↻ 이 세트 기록 초기화</button>
  <a class="btn sm" href="index.html">홈으로</a>
  </div>
@@ -133,13 +134,10 @@
 
  <div id="q-explanation" style="display:none"></div>
 
- <div class="exam-actions">
- <button class="btn" id="btn-prev">◀ 이전</button>
- <button class="btn primary" id="btn-grade">채점하기</button>
- <button class="btn" id="btn-grade-all" style="background:var(--success-soft);color:var(--success);border-color:var(--success-line);font-weight:700" title="현재 세트의 모든 문제를 일괄 채점">전체 채점</button>
- <div class="spacer"></div>
- <button class="btn" id="btn-next">다음 ▶</button>
- </div>
+ <div class="answer-tools"><span id="answer-status" role="status" aria-live="polite"></span>
+ <div class="exam-actions"><button class="btn" id="btn-prev">← 이전</button>
+ <button class="btn primary" id="btn-grade">정답 확인</button>
+ <button class="btn" id="btn-next">건너뛰기</button></div></div>
 
  <div style="margin-top:22px">
  <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px">핵심 키워드</div>
@@ -218,6 +216,7 @@
  submitted: false,
  };
  if(isExam){
+ document.getElementById('btn-grade-all').hidden = true;
  try{
  const saved = JSON.parse(localStorage.getItem(EXAM_STORE) || 'null');
  const sigKeys = list.map(p=>p.key).join('|');
@@ -349,8 +348,9 @@
  // 결과 모달 표시 (alert 대체)
  showResultModal({correctCnt, total: list.length, pct, unanswered});
  // banner 갱신
- document.getElementById('btn-final-submit').disabled = true;
- document.getElementById('btn-final-submit').textContent = `제출 완료 (${correctCnt}/${list.length})`;
+ const results = document.getElementById('btn-final-submit');
+ results.textContent = '결과 보기';
+ results.onclick = () => showResultModal({correctCnt,total:list.length,pct,unanswered});
  render(); renderGrid();
  }
 
@@ -481,7 +481,7 @@
  const state = CPLA.loadState();
  const grid = document.getElementById('qgrid');
  grid.innerHTML = list.map((p,i)=>{
- const a = mock && exam.submitted ? {correct:__ansOk(p,exam.answers[p.key])} : state.attempts[p.key];
+ const a = isExam && exam.submitted ? {correct:__ansOk(p,exam.answers[p.key])} : state.attempts[p.key];
  const bk = state.bookmarks[p.key];
  const img = CPLA.hasImage(p);
  const examPick = isExam && !exam.submitted ? exam.answers[p.key] : null;
@@ -505,7 +505,7 @@
  });
 
  // progress & accuracy
- if (mock) {
+ if (isExam) {
    const count = list.filter(p => exam.answers[p.key]).length;
    document.getElementById('prog-bar').style.width = (count / list.length * 100) + '%';
    document.getElementById('prog-text').textContent = count + '/' + list.length + ' 응답';
@@ -521,11 +521,8 @@
  function render(){
  const p = list[idx];
  const state = CPLA.loadState();
- const attempt = mock && exam.submitted ? {answer:exam.answers[p.key] || 0, correct:__ansOk(p,exam.answers[p.key])} : state.attempts[p.key];
- // pending에 임시 선택값 있으면 __currentSel로 복원 (다른 문제로 이동했다 돌아온 경우)
- if (!isExam && !attempt && state.pending && state.pending[p.key]) {
- window.__currentSel = state.pending[p.key];
- }
+ const attempt = isExam && exam.submitted ? {answer:exam.answers[p.key] || 0, correct:__ansOk(p,exam.answers[p.key])} : state.attempts[p.key];
+ window.__currentSel = !isExam && !attempt ? state.pending?.[p.key] || null : null;
  const bookmarked = !!state.bookmarks[p.key];
 
  document.getElementById('qnum-label').textContent = `${idx+1} / ${list.length}`;
@@ -563,7 +560,9 @@
  qc.innerHTML = '';
  p.choices.forEach((c,i)=>{
  if(!c && !(p.choice_images && p.choice_images[i+1])) return;
- const row = document.createElement('div');
+ const row = document.createElement('button');
+ row.type = 'button';
+ row.dataset.answer = i + 1;
  row.className = 'choice';
  let selected;
  if(examHideAnswer){
@@ -571,6 +570,8 @@
  }else{
  selected = attempt ? attempt.answer === (i+1) : (window.__currentSel === i+1);
  }
+ row.setAttribute('aria-pressed',String(!!selected));
+ row.setAttribute('aria-disabled',String(graded));
  if(selected) row.classList.add('selected');
  if(graded){
  if(__ansHas(p, i+1)) row.classList.add('correct');
@@ -582,6 +583,7 @@
  row.innerHTML = `<span class="n">${CPLA.circleNum(i)}</span><span class="txt">${textPart}${choiceImg}</span>`;
  row.onclick = () => {
  if(graded) return;
+ const restoreFocus = document.activeElement === row;
  if(examHideAnswer){
  exam.answers[p.key] = i+1;
  window.__currentSel = i+1;
@@ -596,43 +598,50 @@
  CPLA.saveState(ps);
  render(); renderGrid();
  }
+ if (restoreFocus) qc.querySelector('[data-answer="'+(i+1)+'"]')?.focus({preventScroll:true});
  };
  qc.appendChild(row);
  });
 
- // 채점 버튼 상태
- const gb = document.getElementById('btn-grade');
- if(examHideAnswer){
- gb.textContent = exam.answers[p.key] ? ' 답안 저장됨' : '답안 선택 후 자동 저장';
- gb.classList.remove('primary');
- gb.onclick = () =>CPLA.toast('시험 모드 중에는 상단 "최종 제출" 버튼으로 일괄 채점합니다');
-  }else if(mock && exam.submitted){
- gb.textContent = '채점 완료'; gb.disabled = true;
- }else if(graded){
- gb.textContent = ' 다시 풀기';
- gb.classList.remove('primary');
- gb.onclick = () => {
- const s = CPLA.loadState();
- delete s.attempts[p.key];
- CPLA.saveState(s);
- window.__currentSel = null;
- render(); renderGrid();
+ const gradeButton = document.getElementById('btn-grade');
+ const nextButton = document.getElementById('btn-next');
+ const status = document.getElementById('answer-status');
+ const picked = examHideAnswer ? exam.answers[p.key] : attempt?.answer || window.__currentSel;
+ const last = idx === list.length - 1;
+ gradeButton.hidden = isExam;
+ gradeButton.disabled = !graded && !picked;
+ gradeButton.classList.toggle('primary',!graded);
+ gradeButton.textContent = graded ? '다시 풀기' : '정답 확인';
+ gradeButton.onclick = () => {
+   if (isExam) return;
+   if (graded) {
+     const s = CPLA.loadState();
+     delete s.attempts[p.key];
+     if (s.pending) delete s.pending[p.key];
+     CPLA.saveState(s);
+     window.__currentSel = null;
+   } else {
+     if (!picked) return;
+     CPLA.recordAttempt(p.key, picked, __ansOk(p, picked));
+     const s = CPLA.loadState();
+     if (s.pending && s.pending[p.key]) { delete s.pending[p.key]; CPLA.saveState(s); }
+     saveResumeSnapshot();
+   }
+   render(); renderGrid();
  };
- }else{
- gb.textContent = '채점하기';
- gb.classList.add('primary');
- gb.onclick = () => {
- const sel = window.__currentSel;
- if(!sel){ alert('선택지를 골라주세요'); return; }
- const correct = (p.answer === 12345) ? true : __ansOk(p, sel);
- CPLA.recordAttempt(p.key, sel, correct);
- // pending 정리
- const psg = CPLA.loadState();
- if (psg.pending && psg.pending[p.key]) { delete psg.pending[p.key]; CPLA.saveState(psg); }
- saveResumeSnapshot();
- render(); renderGrid();
+ status.dataset.result = graded ? (attempt.correct ? 'ok' : 'wrong') : '';
+ status.textContent = graded
+   ? (attempt.correct ? '정답이에요' : '오답이에요') + ' · 정답 ' + __ansText(p, true)
+   : picked ? CPLA.circleNum(picked-1) + (examHideAnswer ? '번 저장됨 · 제출 전 변경 가능' : '번 선택 · 정답을 확인하세요')
+   : examHideAnswer ? '보기를 선택하면 답안이 저장돼요.' : '보기를 선택한 뒤 정답을 확인하세요.';
+ nextButton.classList.toggle('primary',isExam || graded);
+ nextButton.hidden = !isExam && !graded && last;
+ nextButton.textContent = last ? (examHideAnswer ? '최종 제출' : '풀이 현황') : (graded || isExam ? '다음 문제 →' : '건너뛰기');
+ nextButton.onclick = () => {
+   if (last && examHideAnswer) { finalSubmit(false); return; }
+   if (last) { document.querySelector('.exam-sidebar').scrollIntoView({block:'center'}); document.getElementById('filter-title').focus({preventScroll:true}); return; }
+   idx++; window.__currentSel=null; saveResumeSnapshot(); render(); renderGrid();
  };
- }
 
  // 해설
  const exp = document.getElementById('q-explanation');
@@ -664,8 +673,6 @@
  // prev/next
  document.getElementById('btn-prev').disabled = idx === 0;
  document.getElementById('btn-prev').onclick = () => { if(idx>0){ idx--; window.__currentSel=null; saveResumeSnapshot(); render(); renderGrid(); } };
- document.getElementById('btn-next').disabled = idx === list.length-1;
- document.getElementById('btn-next').onclick = () => { if(idx < list.length-1){ idx++; window.__currentSel=null; saveResumeSnapshot(); render(); renderGrid(); } };
 
  // 리셋 & 이동 버튼
  document.getElementById('btn-reset').onclick = () => {
@@ -706,21 +713,15 @@
 
  // 키보드 단축키
  document.addEventListener('keydown', (e) => {
- if(e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
- // 전역 단축키(?, Shift+D, Esc)는 common.js가 처리. 여기는 문제풀이 단축키만.
- if(e.key === 'ArrowLeft' && idx>0){ idx--; window.__currentSel=null; render(); renderGrid(); }
- else if(e.key === 'ArrowRight' && idx<list.length-1){ idx++; window.__currentSel=null; render(); renderGrid(); }
- else if(e.key >= '1' && e.key <= '5'){
- const sel = parseInt(e.key);
- if(isExam && !exam.submitted){
- const p = list[idx];
- if (sel > p.choices.length) return;
- exam.answers[p.key] = sel;
- persistExam();
+ if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.target.closest?.('input,textarea,select,[contenteditable="true"],[role="dialog"]') || document.querySelector('.modal-overlay.open')) return;
+ if(e.key === 'ArrowLeft' && idx>0){e.preventDefault();document.getElementById('btn-prev').click();}
+ else if(e.key === 'ArrowRight' && idx<list.length-1){e.preventDefault();document.getElementById('btn-next').click();}
+ else if (/^[1-5]$/.test(e.key)) {
+   e.preventDefault();document.querySelector('#q-choices [data-answer="'+e.key+'"]')?.click();
+ } else if(e.key === 'Enter' && !e.target.closest?.('button,a,summary')) {
+   const action = document.querySelector('.answer-tools .primary:not([hidden]):not([disabled])');
+   if(action){e.preventDefault();action.click();}
  }
- window.__currentSel = sel; render(); renderGrid();
- }
- else if(e.key === 'Enter'){ document.getElementById('btn-grade').click(); }
  else if(e.key === 'b' || e.key === 'B'){ document.getElementById('btn-bookmark').click(); }
  else if(e.key === 'n' || e.key === 'N'){ document.getElementById('btn-next-unsolved').click(); }
  });
