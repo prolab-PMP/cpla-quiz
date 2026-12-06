@@ -548,7 +548,7 @@
  if(p.images && p.images.length){
  imgBox.style.display = 'block';
  imgBox.innerHTML = p.images.map(src =>
- `<figure class="q-img"><img src="images/${src}" alt="문제 이미지" loading="lazy" onclick="window.open(this.src,'_blank')"></figure>`
+ `<figure class="q-img"><a class="crop-link" href="images/${src}" target="_blank" rel="noopener"><img src="images/${src}" alt="문제 이미지" loading="lazy"><small>원본 크게 보기 ↗</small></a></figure>`
  ).join('');
  }else{
  imgBox.style.display = 'none';

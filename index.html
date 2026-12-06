@@ -460,13 +460,29 @@ html{color-scheme:light}body.th-white{background:#fff}#yearbook,#sec-shelf{scrol
 .wx-editions{display:grid;gap:0}.wx-editions details{border-bottom:1px solid #d2d9d7;padding:8px 0}.wx-editions summary{font-weight:700;cursor:pointer;padding:5px}.wx-editions .wx-year-links{padding:4px 5px}
 .reader-links .read-only{padding:5px 2px;color:#243c45;display:flex;justify-content:space-between;gap:5px}
 #original-menu{display:inline-block;margin:12px 0}.liquid-rail .liquid-book{flex-shrink:0}
+</style><script>
+(() => {
+  const nav = performance.getEntriesByType('navigation')[0];
+  if (!matchMedia('(max-width: 700px)').matches || (nav && nav.type !== 'navigate')) return;
+  if (!['#yearbook','#sec-shelf','#shelf-years'].includes(location.hash)) return;
+  if (document.referrer && new URL(document.referrer).origin === location.origin) return;
+  history.replaceState(history.state, '', location.pathname + location.search);
+})();
+</script><style>
+@media(max-width:700px){
+  body.th-white .hero{padding-block:20px 16px}
+  body.th-white .hero .wrap{row-gap:14px}
+  body.th-white .liquid-section{padding-top:10px}
+  body.th-white .nav ul{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+  body.th-white .nav ul li{flex:none}
+}
 </style></head>
 <body class="th-white cv-b">
 <header class="nav"><div class="wrap"><a class="brand" href="/">wayexam <small class="bx">공인노무사</small></a><ul><li><a href="subjects.html">과목·키워드</a></li><li><a href="years.html">연도별</a></li><li><a href="exam2.html">2차 논술</a></li><li><a href="dashboard2.html">2차 분석</a></li><li><a href="interview.html">3차 면접</a></li><li><a href="dashboard.html">학습현황</a></li></ul><div class="act"><a class="btn" id="nav-login" href="login.html">로그인</a><a class="btn" id="nav-signup" href="signup.html">회원가입</a></div></div></header>
 <main>
 <section class="hero"><div class="wrap"><div class="hero-copy"><h1><span>고빈도 출제 키워드 기반,</span> <span>취약분야 분석 및 오답노트로 한방에 합격.</span></h1><p>공인노무사 1차 14개년 기출을 출제 빈도순으로 풉니다.</p></div><div class="glass-seat"><a id="progress-preview" class="progress-preview" href="dashboard.html"><span class="preview-head"><strong id="preview-label">학습현황</strong><small id="preview-tag" hidden></small></span>
  <span class="preview-body"><span class="preview-wheel"><svg viewBox="0 0 120 120" class="ring" aria-hidden="true"><circle cx="60" cy="60" r="50" class="rg"/><circle cx="60" cy="60" r="50" class="rf" id="preview-ring" style="--r:0"/></svg><span class="ring-n"><b id="preview-percent">—</b><small>진도</small></span></span>
- <span class="preview-trend" id="preview-detail"><b id="preview-subject">전체</b><span class="preview-chart" id="preview-chart" role="img"><span class="preview-bars" data-chart="bars" id="preview-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-chart="line" hidden><svg class="trend-line" viewBox="0 0 96 27" preserveAspectRatio="none" aria-hidden="true"><polyline id="week-line"/><g id="week-points" fill="#517f81"><circle r="1.8"/><circle r="1.8"/><circle r="1.8"/><circle r="1.8"/><circle r="1.8"/><circle r="1.8"/><circle r="1.8"/></g></svg></span><span class="trend-ratio" data-chart="ratio" hidden><i></i><i></i></span></span><small id="chart-caption">최근 7일 풀이</small></span></span>
+ <span class="preview-trend" id="preview-detail"><b id="preview-subject">전체</b><span class="preview-chart" id="preview-chart" role="img" aria-label="7일 풀이 추이"><span class="preview-bars" data-chart="bars" hidden id="preview-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span data-chart="line"><svg class="trend-line" viewBox="0 0 96 27" preserveAspectRatio="none" aria-hidden="true"><polyline id="week-line" points="3,8.75 18,17.22 33,17.56 48,4.00 63,10.44 78,11.12 93,7.73"/><g id="week-points" fill="#517f81"><circle cx="3" cy="8.75" r="1.6"/><circle cx="18" cy="17.22" r="1.6"/><circle cx="33" cy="17.56" r="1.6"/><circle cx="48" cy="4.00" r="1.6"/><circle cx="63" cy="10.44" r="1.6"/><circle cx="78" cy="11.12" r="1.6"/><circle cx="93" cy="7.73" r="1.6"/></g></svg></span><span class="trend-ratio" data-chart="ratio" hidden><i></i><i></i></span></span><small id="chart-caption">7일 풀이 추이</small></span></span>
  <span class="preview-records"><span><small>푼 문제</small><b id="preview-solved">—</b></span><span><small>정답률</small><b id="preview-accuracy">—</b></span></span>
  <span class="preview-link">학습현황 보기 ↗</span></a></div><div class="hero-actions" role="navigation" aria-label="학습 선택"><div class="acts"><a class="btn btn--p" id="cta-main" href="exam.html?mode=subject&amp;subject=%EB%85%B8%EB%8F%99%EB%B2%951" aria-label="노동법Ⅰ 바로 풀기">기출 바로 풀기</a><a class="btn" href="#sec-shelf">과목 선택</a></div><div class="qk"><a href="exam.html?mode=year&amp;year=2026">2026년 최신 기출</a><a href="#mock">기출 조합 모의고사</a><a href="#yearbook">기출 연감</a><a href="subjects.html#keyword-search">키워드로 찾기</a><a href="exam.html?wrong=1">오답노트</a></div><a class="wx-buy" href="#membership">3개월 이용권 구매</a></div></div>
  <script type="application/json" id="preview-data">[{"name": "전체", "total": 2370, "solved": 1516, "correct": 1289, "week": [45, 20, 19, 59, 40, 38, 48]}, {"name": "노동법Ⅰ", "total": 395, "solved": 252, "correct": 166, "week": [32, 8, 31, 38, 25, 49, 59]}, {"name": "노동법Ⅱ", "total": 395, "solved": 225, "correct": 151, "week": [50, 17, 22, 49, 54, 19, 16]}, {"name": "민법", "total": 395, "solved": 150, "correct": 116, "week": [25, 55, 24, 26, 54, 12, 50]}, {"name": "사회보험법", "total": 395, "solved": 181, "correct": 105, "week": [9, 11, 59, 51, 17, 52, 31]}, {"name": "경영학", "total": 395, "solved": 225, "correct": 164, "week": [8, 34, 50, 53, 24, 23, 48]}, {"name": "경제학", "total": 395, "solved": 280, "correct": 199, "week": [57, 53, 53, 42, 50, 25, 15]}]</script></section>
@@ -541,7 +557,7 @@ html{color-scheme:light}body.th-white{background:#fff}#yearbook,#sec-shelf{scrol
     const percent = byId('preview-percent'), solved = byId('preview-solved'), accuracy = byId('preview-accuracy');
     const name = byId('preview-subject');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0, view = 0, interval, animation, onScreen = true;
+    let frame = 0, view = 1, interval, animation, onScreen = true;
     let current = {pct:0, solved:0, acc:0};
 
     function draw(index, animate) {
@@ -576,7 +592,7 @@ html{color-scheme:light}body.th-white{background:#fff}#yearbook,#sec-shelf{scrol
         frame = (frame + 1) % frames.length;
         view = (view + 1) % series.length;
         draw(frame,true);
-      }, 1750);
+      }, 3600);
     }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(entries => {
