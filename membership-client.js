@@ -69,10 +69,24 @@
       return;
     }
     forms.forEach(form => { form.hidden = form.dataset.kind !== button.dataset.requestKind; });
-    area.querySelector('.wx-request-form:not([hidden]) input').focus();
+    area.querySelector('.wx-request-form:not([hidden]) :is(select,input)').focus();
     say('가입 이메일은 자동으로 전달됩니다.');
   }));
   forms.forEach(form => {
+    if (form.dataset.kind === 'purchase') {
+      const platform = form.elements.platform;
+      const kmong = form.elements.kmongId;
+      const order = form.elements.orderNumber;
+      const updatePlatform = () => {
+        const isKmong = platform.value === 'kmong';
+        kmong.closest('label').hidden = !isKmong;
+        kmong.disabled = !isKmong;kmong.required = isKmong;
+        order.required = !isKmong;
+        form.querySelector('[data-order-label]').textContent = isKmong ? '크몽 주문번호 · 선택' : '주문번호';
+        order.placeholder = isKmong ? '모르면 비워두세요' : '구매처 주문번호';
+      };
+      platform.addEventListener('change', updatePlatform);updatePlatform();
+    }
     form.querySelector('button[type=submit]').textContent = form.dataset.kind === 'purchase' ? 'Gmail로 등록 신청' : 'Gmail로 SNS 신청';
     const guide = document.createElement('small');
     guide.textContent = '신청을 저장한 뒤 Gmail 작성창을 엽니다. 받는 사람과 신청 내용이 자동으로 입력되며, Gmail에서 보내기를 눌러주세요.';
@@ -97,7 +111,7 @@
         const kindName = body.kind === 'purchase' ? '구매 등록 신청' : 'SNS 공유 신청';
         const lines = ['사이트 ' + (siteName || 'WayExam'), '웹사이트 ' + location.origin + '/', '가입 이메일 ' + member.email];
         if (result.id) lines.push('신청번호 ' + result.id);
-        if (body.kind === 'purchase') lines.push('이용권 3개월 · 9,000원', '주문번호 ' + body.orderNumber, '추천인 ' + (body.referrerEmail || '없음'));
+        if (body.kind === 'purchase') lines.push('신청 이용권 3개월', '구매처 ' + (body.platform === 'kmong' ? '크몽' : '네이버'), ...(body.platform === 'kmong' ? ['크몽 아이디 ' + body.kmongId] : []), '주문번호 ' + (body.orderNumber || '구매자 아이디로 확인 요청'), '추천인 ' + (body.referrerEmail || '없음'));
         else lines.push('SNS 게시글 ' + body.snsUrl);
         lines.push('', '신청 확인 및 승인', location.origin + '/membership-admin');
         const gmail = new URL('https://mail.google.com/mail/');

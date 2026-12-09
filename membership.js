@@ -72,9 +72,20 @@ module.exports = function membership(app, options) {
       const details = {};
       let reference;
       if (kind === 'purchase') {
+        details.platform = req.body.platform || 'naver';
+        if (!['naver', 'kmong'].includes(details.platform)) return res.status(400).json({ error: '구매처를 선택해 주세요.' });
         details.orderNumber = String(req.body.orderNumber || '').replace(/\s/g, '');
-        if (!/^[a-zA-Z0-9-]{6,80}$/.test(details.orderNumber)) return res.status(400).json({ error: '구매처의 주문번호를 입력해 주세요.' });
-        reference = details.orderNumber.toUpperCase();
+        details.kmongId = String(req.body.kmongId || '').trim();
+        const validOrder = /^[a-zA-Z0-9-]{6,80}$/;
+        if (details.platform === 'kmong') {
+          if (details.kmongId.length < 2 || details.kmongId.length > 80 || /[\x00-\x1f\x7f]/.test(details.kmongId)) return res.status(400).json({ error: '구매할 때 사용한 크몽 아이디를 입력해 주세요.' });
+          if (details.orderNumber && !validOrder.test(details.orderNumber)) return res.status(400).json({ error: '크몽 주문번호를 확인하거나 비워두세요.' });
+          reference = 'KMONG-' + (details.orderNumber ? 'ORDER:' + details.orderNumber.toUpperCase() : 'ID:' + details.kmongId.toLowerCase());
+        } else {
+          details.kmongId = '';
+          if (!validOrder.test(details.orderNumber)) return res.status(400).json({ error: '구매처의 주문번호를 입력해 주세요.' });
+          reference = details.orderNumber.toUpperCase();
+        }
         details.referrerEmail = String(req.user.referrer_email || req.body.referrerEmail || '').trim().toLowerCase();
         if (details.referrerEmail === req.user.email) return res.status(400).json({ error: '추천인은 다른 회원의 이메일을 입력해 주세요.' });
         if (details.referrerEmail && !(await db.getUserByEmail(details.referrerEmail))) return res.status(400).json({ error: '추천인이 이 사이트에 가입돼 있는지 확인해 주세요.' });
@@ -138,9 +149,17 @@ module.exports = function membership(app, options) {
         const userResult = await connection.query('SELECT * FROM users WHERE id=$1 FOR UPDATE', [request.user_id]);
         const user = userResult.rows[0];
         if (request.kind === 'purchase') {
+          let paymentReference = request.reference;
+          if (request.details.platform === 'kmong') {
+            const verifiedOrder = String(req.body.verifiedOrderNumber || '').replace(/\s/g, '').toUpperCase();
+            if (!/^[A-Z0-9-]{6,80}$/.test(verifiedOrder)) throw new Error('크몽 구매내역에서 확인한 실제 주문번호를 입력해 주세요.');
+            paymentReference = 'KMONG:' + verifiedOrder;
+            request.details.verifiedOrderNumber = verifiedOrder;
+            await connection.query('UPDATE wx_membership_requests SET details=$2 WHERE id=$1', [request.id, request.details]);
+          }
           const paidBefore = await connection.query('SELECT 1 FROM wx_membership_payments WHERE user_id=$1 LIMIT 1', [user.id]);
           const payment = await connection.query(`INSERT INTO wx_membership_payments(order_number,user_id,request_id)
-            VALUES ($1,$2,$3) ON CONFLICT DO NOTHING RETURNING order_number`, [request.reference, user.id, request.id]);
+            VALUES ($1,$2,$3) ON CONFLICT DO NOTHING RETURNING order_number`, [paymentReference, user.id, request.id]);
           if (!payment.rowCount) throw new Error('이미 등록된 주문번호입니다. 구매처 주문내역을 확인해 주세요.');
           await extend(user.id, 3);
           const referrer = user.referrer_email || request.details.referrerEmail;
