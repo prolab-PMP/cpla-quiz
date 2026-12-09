@@ -1,71 +1,15 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<title>키워드 출제 빈도 · 공인노무사</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="공인노무사 기출 키워드 출제 빈도순 검색 및 관련 문제 풀이.">
-<meta name="keywords" content="공인노무사, 키워드, 출제 빈도, 기출문제 풀이">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="https://cpla.wayexam.com/subjects.html">
-<meta property="og:title" content="키워드 출제 빈도 · 공인노무사">
-<meta property="og:description" content="공인노무사 기출 키워드 출제 빈도순 검색 및 관련 문제 풀이.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://cpla.wayexam.com/subjects.html">
-<meta property="og:locale" content="ko_KR">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="키워드 출제 빈도 · 공인노무사">
-<meta name="twitter:description" content="공인노무사 기출 키워드 출제 빈도순 검색 및 관련 문제 풀이.">
-<link rel="stylesheet" href="css/style.css">
-<script type="application/ld+json">
-{
- "@context": "https://schema.org",
- "@type": "CollectionPage",
- "name": "키워드 출제 빈도",
- "url": "https://cpla.wayexam.com/subjects.html",
- "description": "공인노무사 기출 키워드 출제 빈도 및 관련 문제 풀이"
-}
-</script>
-<script type="application/ld+json">
-{
- "@context": "https://schema.org",
- "@type": "Organization",
- "name": "공인노무사 기출문제 풀이",
- "url": "https://cpla.wayexam.com/",
- "description": "공인노무사 1차 자격시험 기출문제 풀이 및 학습 플랫폼",
- "inLanguage": "ko"
-}
-</script>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2563eb">
-<link rel="apple-touch-icon" href="images/icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="공인노무사">
-
-<link rel="stylesheet" href="css/study-dock.css?v=1">
-
-<link rel="stylesheet" href="css/keyword-rank.css?v=20261210-frequency">
-<script defer src="js/keyword-index.js?v=20261210-frequency"></script>
-<script>if (location.hash === "#subject-grid") location.replace("/#sec-shelf");</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>과목별 키워드 · 공인노무사</title>
+  <link rel="canonical" href="https://cpla.wayexam.com/#keywords">
+  <script>
+    const target = location.hash === '#subject-grid' ? '/#sec-shelf' : '/#keywords';
+    location.replace(target);
+  </script>
+  <meta http-equiv="refresh" content="0; url=/#keywords">
 </head>
-<body>
-<script src="data/problems.js"></script>
-<script src="js/common.js?v=20261210-frequency"></script>
-<script>CPLA.renderHeader('subjects');</script>
-
-<main class="container kr kr-page" id="keyword-search" data-keyword-view="all">
-  <div class="kr-head"><h1>키워드 출제 빈도</h1></div>
-  <div class="kr-tools">
-    <input type="search" autocomplete="off" maxlength="100" aria-label="키워드 또는 과목명 검색" placeholder="키워드 또는 과목명 검색">
-    <select data-level aria-label="시험 구분" hidden><option value="">전체</option></select>
-    <select data-order aria-label="키워드 정렬"><option value="freq">출제 빈도순</option><option value="name">가나다순</option></select>
-    <select data-min aria-label="최소 출제 횟수"><option value="1">1회 이상</option><option value="3">3회 이상</option><option value="5">5회 이상</option><option value="10">10회 이상</option></select>
-  </div>
-  <p class="kr-status" role="status">키워드를 불러오는 중입니다.</p>
-  <ol class="kr-list kr-total" data-results aria-label="전체 키워드 순위"></ol>
-  <button type="button" data-more hidden>더 보기</button>
-  <button type="button" data-retry hidden>다시 불러오기</button>
-</main>
-<script>CPLA.renderFooter();</script>
-</body>
+<body><p><a href="/#keywords">과목별 키워드 보기</a></p></body>
 </html>
