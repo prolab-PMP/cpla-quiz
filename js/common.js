@@ -293,7 +293,7 @@
  </a>
  <nav class="nav" aria-label="주 메뉴">
  <a href="/" ${active==='home'?'class="active" aria-current="page"':''}>홈</a>
- <a href="subjects.html" ${active==='subjects'?'class="active" aria-current="page"':''}><span class="l">키워드</span><span class="s">키워드</span></a>
+ <a href="/#keywords"><span class="l">키워드</span><span class="s">키워드</span></a>
  <a href="years.html" ${active==='years'?'class="active" aria-current="page"':''}>연도별</a>
  <a href="exam2.html" ${active==='exam2'?'class="active" aria-current="page"':''}><span class="l">2차 논술</span><span class="s">2차논술</span></a>
  <a href="dashboard2.html" ${active==='dashboard2'?'class="active" aria-current="page"':''}><span class="l">2차 분석</span><span class="s">2차분석</span></a>
