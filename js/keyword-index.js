@@ -1,20 +1,15 @@
 (() => {
-  const root = document.querySelector('[data-keyword-view]');
+  const root = document.querySelector('[data-keyword-view="subjects"]');
   if (!root) return;
-  const home = root.dataset.keywordView === 'subjects';
   const results = root.querySelector('[data-results]');
   const status = root.querySelector('[role="status"]');
   const query = root.querySelector('input[type="search"]');
   const prev = root.querySelector('[data-prev]');
   const next = root.querySelector('[data-next]');
-  const more = root.querySelector('[data-more]');
   const retry = root.querySelector('[data-retry]');
-  const levels = root.querySelector('[data-level]');
-  const order = root.querySelector('[data-order]');
-  const minimum = root.querySelector('[data-min]');
   const compare = new Intl.Collator('ko', {numeric: true}).compare;
   const normalized = value => value.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
-  let groups = [], limit = 30, loading = false;
+  let groups = [], loading = false;
   const byFrequency = (a, b) => b.count - a.count || compare(a.name, b.name);
   function node(tag, cls, text) {
     const el = document.createElement(tag);
@@ -106,7 +101,6 @@
   }
 
   function syncArrows() {
-    if (!home) return;
     const overflow = results.scrollWidth - results.clientWidth;
     prev.disabled = results.scrollLeft < 2;
     next.disabled = results.scrollLeft >= overflow - 2;
@@ -121,39 +115,16 @@
 
   function render() {
     const needle = normalized(query.value);
-    const visible = groups.filter(g => !levels?.value || g.level === levels.value);
-    if (home) {
-      const cards = [];
-      for (const group of visible) {
-        const matchSubject = normalized(group.name).includes(needle);
-        const items = group.rows.filter(r => matchSubject || normalized(r.name).includes(needle));
-        if (items.length) cards.push(subjectCard(group, items, cards.length));
-      }
-      results.replaceChildren(...cards);
-      results.scrollLeft = 0;
-      status.textContent = cards.length ? '' : '조건에 맞는 키워드가 없습니다.';
-      requestAnimationFrame(syncArrows);
-      return;
+    const cards = [];
+    for (const group of groups) {
+      const matchSubject = normalized(group.name).includes(needle);
+      const items = group.rows.filter(r => matchSubject || normalized(r.name).includes(needle));
+      if (items.length) cards.push(subjectCard(group, items, cards.length));
     }
-    const all = new Map();
-    for (const group of visible) {
-      for (const item of group.rows) {
-        let entry = all.get(item.name);
-        if (!entry) {
-          entry = {name: item.name, count: 0, playable: false, subjects: []};
-          all.set(item.name, entry);
-        }
-        entry.count += item.count;
-        entry.playable ||= item.playable;
-        entry.subjects.push(group.name);
-      }
-    }
-    const sorted = [...all.values()].filter(r => r.count >= Number(minimum.value) &&
-      (!needle || [r.name, ...r.subjects].some(s => normalized(s).includes(needle))));
-    sorted.sort(order.value === 'name' ? (a,b) => compare(a.name,b.name) : byFrequency);
-    results.replaceChildren(...sorted.slice(0, limit).map((item, i) => row(item, i, '', levels.value)));
-    more.hidden = sorted.length <= limit;
-    status.textContent = sorted.length ? '키워드 ' + sorted.length.toLocaleString('ko-KR') + '개' : '조건에 맞는 키워드가 없습니다.';
+    results.replaceChildren(...cards);
+    results.scrollLeft = 0;
+    status.textContent = cards.length ? '' : '조건에 맞는 키워드가 없습니다.';
+    requestAnimationFrame(syncArrows);
   }
 
   async function load() {
@@ -171,13 +142,6 @@
       }
       if (!Array.isArray(data.problems)) throw Error('data');
       groups = makeGroups(data);
-      if (levels) {
-        const values = [...new Set(groups.map(g => g.level).filter(Boolean))].sort(compare);
-        levels.hidden = !values.length;
-        for (const level of values) levels.add(new Option(level, level));
-        const selected = new URLSearchParams(location.search).get('level');
-        if (values.includes(selected)) levels.value = selected;
-      }
       render();
     } catch {
       status.textContent = '키워드를 불러오지 못했습니다.';
@@ -187,28 +151,17 @@
     }
   }
 
-  function filter() { limit = 30; if (!loading && retry.hidden) render(); }
+  function filter() { if (!loading && retry.hidden) render(); }
   query.addEventListener('input', filter);
   retry.addEventListener('click', load);
-  if (home) {
-    prev.addEventListener('click', () => moveCard(-1));
-    next.addEventListener('click', () => moveCard(1));
-    results.addEventListener('scroll', syncArrows, {passive:true});
-    window.addEventListener('resize', syncArrows);
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(entries => {
-        if (entries.some(e => e.isIntersecting)) { observer.disconnect(); load(); }
-      }, {rootMargin:'320px'});
-      observer.observe(root);
-    } else load();
-  } else {
-    for (const select of [levels, order, minimum]) select.addEventListener('change', filter);
-    more.addEventListener('click', () => {
-      const previous = results.children.length;
-      limit += 60;
-      render();
-      results.children[previous]?.querySelector('a')?.focus({preventScroll:true});
-    });
-    load();
-  }
+  prev.addEventListener('click', () => moveCard(-1));
+  next.addEventListener('click', () => moveCard(1));
+  results.addEventListener('scroll', syncArrows, {passive:true});
+  window.addEventListener('resize', syncArrows);
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { observer.disconnect(); load(); }
+    }, {rootMargin:'320px'});
+    observer.observe(root);
+  } else load();
 })();
