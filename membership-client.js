@@ -51,7 +51,7 @@
       count.textContent = '추천 혜택 ' + member.referralCount + ' / 6명';
       if (me.user.is_admin) area.querySelector('.wx-admin-link').hidden = false;
       const history = area.querySelector('.wx-request-history');
-      const labels = {pending:'확인 중',provisional:'이용 중 (구매 확인 전)',approved:'구매 확인 완료',rejected:'확인 보류',revoked:'이용권 회수'};
+      const labels = {pending:'확인 중',provisional:'이용 중 (구매 확인 전)',approved:'구매 확인 완료',rejected:'확인 보류',revoked:'이용권 회수',duplicate:'중복 신청',review_required:'관리자 확인 필요'};
       history.textContent = member.requests.slice(0,3).map(r => (r.kind === 'purchase' ? '이용권 등록' : 'SNS 공유') + ' · ' + labels[r.status]).join(' / ');
     } catch (error) { say(error.message || '가입 정보를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.'); }
   })();
@@ -123,7 +123,9 @@
             say((result.duplicate ? '이미 등록된 이용권입니다. ' : '1년 이용권이 바로 적용됐습니다. ') + (until ? '이용기한 ' + until + '. ' : '') + '구매내역은 이후 확인합니다.');
             history.textContent='이용권 등록 · ' + (result.status==='approved'?'구매 확인 완료':'이용 중 (구매 확인 전)');
             const refresh=document.createElement('a');refresh.href=location.pathname;refresh.textContent='문제 풀기';status.append(document.createTextNode(' '),refresh);
-          } else say('종료되거나 보류된 신청입니다. 관리자에게 문의해 주세요.');
+          } else if(result.status==='duplicate') say('이미 등록된 이용권 신청이 있습니다. 같은 계정의 이용기간은 추가로 늘어나지 않습니다.');
+          else if(result.status==='review_required') say('이전 이용권이 회수된 계정입니다. 신청은 저장했으며 관리자 확인 후 적용합니다.');
+          else say('종료되거나 보류된 신청입니다. 관리자에게 문의해 주세요.');
         } else {say('SNS 확인 신청을 접수했습니다.');history.textContent='SNS 공유 · 확인 중';}
       } catch (error) {
         say(error.message || '연결이 끊겼습니다. 다시 시도해 주세요.');
