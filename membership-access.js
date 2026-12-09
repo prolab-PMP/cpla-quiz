@@ -30,7 +30,16 @@ module.exports = function access(pool) {
     // been checked. Repeated unverified submissions must never stack years.
     const outstanding=await c.query(`SELECT id FROM wx_membership_requests WHERE user_id=$1
       AND kind='purchase' AND status='provisional' AND id<>$2 LIMIT 1`,[r.user_id,r.id]);
-    if (outstanding.rowCount) throw Error('이미 이용 중인 신청이 있습니다. 구매 확인 후 추가 등록할 수 있습니다.');
+    if (outstanding.rowCount) {
+      await c.query(`UPDATE wx_membership_requests SET status='duplicate',
+        details=details||jsonb_build_object('duplicateOf',$2::text) WHERE id=$1`,[r.id,outstanding.rows[0].id]);
+      return {...r,status:'duplicate',details:{...r.details,duplicateOf:outstanding.rows[0].id}};
+    }
+    const revoked=await c.query("SELECT id FROM wx_membership_requests WHERE user_id=$1 AND kind='purchase' AND status='revoked' LIMIT 1",[r.user_id]);
+    if(revoked.rowCount){
+      await c.query("UPDATE wx_membership_requests SET status='review_required' WHERE id=$1",[r.id]);
+      return {...r,status:'review_required'};
+    }
     const after=await extend(c,r.user_id,12,r.id,'purchase');
     await c.query(`UPDATE wx_membership_requests SET status='provisional',provisioned_at=NOW(),access_until=$2 WHERE id=$1`,[r.id,after.until]);
     return {...r,status:'provisional',provisioned_at:new Date().toISOString(),access_until:after.until};

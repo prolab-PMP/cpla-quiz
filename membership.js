@@ -196,7 +196,7 @@ module.exports = function membership(app, options) {
         await connection.query('COMMIT');reports.changed();return res.json({ok:true});
       }
       if (action==='reject' && request.provisioned_at) throw Error('구매 미확인은 메모로 기록해 주세요. 권한 회수는 취소 지시 후 회수 기능으로 처리합니다.');
-      if (!['pending','provisional'].includes(request.status)) {
+      if (!['pending','provisional','review_required'].includes(request.status)) {
         await connection.query('ROLLBACK');
         return res.json({ ok: true, alreadyProcessed: true });
       }
