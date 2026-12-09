@@ -57,16 +57,21 @@
     return [...subjects.values()].filter(group => group.rows.length);
   }
 
-  function row(item, i, subject, level) {
+  function row(item, group) {
     const li = node('li');
     const a = node('a', 'kr-row');
-    const params = new URLSearchParams({mode: 'keyword', keyword: item.name});
-    if (subject) params.set('subject', subject);
-    if (level) params.set('level', level);
+    const params = new URLSearchParams({mode: 'keyword', keyword: item.name, subject: group.name});
+    if (group.level) params.set('level', group.level);
     a.href = item.playable ? 'exam.html?' + params : '/#membership';
     const name = node('span', 'kr-word', item.name);
     if (!item.playable) name.append(node('small', 'kr-locked', '이용권'));
-    a.append(node('span', 'kr-rank', String(i + 1)), name,
+    const bar = node('span', 'kr-meter');
+    bar.setAttribute('aria-hidden', 'true');
+    const fill = node('span', 'kr-fill');
+    // Keep each subject's scale fixed when searching or expanding the list.
+    fill.style.width = (100 * item.count / group.rows[0].count) + '%';
+    bar.append(fill);
+    a.append(name, bar,
       node('span', 'kr-count', item.count.toLocaleString('ko-KR') + '회'));
     li.append(a);
     return li;
@@ -79,7 +84,7 @@
     list.id = 'kr-subject-' + index;
     const top = items.slice(0, 60);
     function draw(expanded) {
-      list.replaceChildren(...top.slice(0, expanded ? 60 : 10).map((item, i) => row(item, i, group.name, group.level)));
+      list.replaceChildren(...top.slice(0, expanded ? 60 : 10).map(item => row(item, group)));
     }
     draw(false);
     card.append(list);
