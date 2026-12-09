@@ -77,11 +77,14 @@
  const serverState = await r.json();
  const local = loadState();
  // 서버 우선 병합: 서버 값이 있으면 그걸 사용, 없으면 로컬 유지
+ const remoteDrafts=serverState.resume?.pendingAnswers || {};
+ const localIsNewer=(local.resume?.savedAt || 0)>(serverState.resume?.savedAt || 0);
  const merged = {
  ...local,
+ pending:localIsNewer?{...remoteDrafts,...(local.pending||{})}:{...(local.pending||{}),...remoteDrafts},
  attempts: { ...local.attempts, ...(serverState.attempts || {}) },
  bookmarks: { ...local.bookmarks, ...(serverState.bookmarks || {}) },
- resume: serverState.resume || local.resume,
+ resume: localIsNewer?local.resume:(serverState.resume || local.resume),
  };
  saveState(merged);
  window.__SERVER_SYNCED__ = true;
@@ -236,14 +239,15 @@
  }
 
  // ---- Resume 스냅샷 ----
+ let resumeWrite=Promise.resolve();
  function saveResume(snap){
  const s=loadState(); s.resume=snap; saveState(s);
- pushToServer('/api/state/resume', { snapshot: snap });
+ resumeWrite=resumeWrite.catch(()=>{}).then(()=>pushToServer('/api/state/resume', { snapshot: snap }));
  }
  function loadResume(){ return loadState().resume || null; }
  function clearResume(){
  const s=loadState(); s.resume=null; saveState(s);
- pushToServer('/api/state/resume', null, 'DELETE');
+ resumeWrite=resumeWrite.catch(()=>{}).then(()=>pushToServer('/api/state/resume', null, 'DELETE'));
  }
 
  // ---- Sort pref ----
