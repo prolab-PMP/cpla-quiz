@@ -72,7 +72,8 @@ module.exports = function membership(app, options) {
       const details = {};
       let reference;
       if (kind === 'purchase') {
-        details.platform = req.body.platform || 'naver';
+        details.platform = req.body.platform || 'kmong';
+        details.accessMonths = 12;
         if (!['naver', 'kmong'].includes(details.platform)) return res.status(400).json({ error: '구매처를 선택해 주세요.' });
         details.orderNumber = String(req.body.orderNumber || '').replace(/\s/g, '');
         details.kmongId = String(req.body.kmongId || '').trim();
@@ -161,7 +162,7 @@ module.exports = function membership(app, options) {
           const payment = await connection.query(`INSERT INTO wx_membership_payments(order_number,user_id,request_id)
             VALUES ($1,$2,$3) ON CONFLICT DO NOTHING RETURNING order_number`, [paymentReference, user.id, request.id]);
           if (!payment.rowCount) throw new Error('이미 등록된 주문번호입니다. 구매처 주문내역을 확인해 주세요.');
-          await extend(user.id, 3);
+          await extend(user.id, request.details.accessMonths === 12 ? 12 : 3);
           const referrer = user.referrer_email || request.details.referrerEmail;
           if (!paidBefore.rowCount && referrer && referrer !== user.email) {
             const ref = await connection.query('SELECT id FROM users WHERE email=$1 FOR UPDATE', [referrer]);
@@ -192,3 +193,4 @@ module.exports = function membership(app, options) {
   });
   return { init };
 };
+
