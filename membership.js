@@ -29,6 +29,13 @@ module.exports = function membership(app, options) {
         recipient_id INTEGER NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         PRIMARY KEY (kind, source_user_id)
       );
+      INSERT INTO wx_membership_payments(order_number,user_id,request_id)
+      SELECT 'LEGACY-USER-' || u.id,u.id,'legacy-user-' || u.id FROM users u
+      WHERE u.is_premium=TRUE
+        AND (u.validity_start IS NULL OR u.premium_until IS NULL OR u.premium_until-u.validity_start>INTERVAL '8.5 days')
+        AND NOT EXISTS (SELECT 1 FROM wx_membership_payments p WHERE p.user_id=u.id)
+        AND NOT EXISTS (SELECT 1 FROM wx_membership_awards a WHERE a.kind='sns' AND a.source_user_id=u.id)
+      ON CONFLICT DO NOTHING;
     `).catch(error => { initialized = null; throw error; });
     return initialized;
   }
