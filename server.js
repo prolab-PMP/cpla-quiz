@@ -400,6 +400,8 @@ function requireAdmin(req, res, next) {
 // 홈 테마 (관리자 선택)
 try { require('./sitetheme')(app, { requireAuth, requireAdmin, rootDir: __dirname }); } catch (e) { console.warn('[THEME] load failed', e.message); }
 
+const membership = require('./membership')(app, { requireAuth, requireAdmin, db, site: SITE_NAME, host: PRIMARY_HOST });
+
 // ─── 인증 API ──────────────────────────────────────────────────
 app.post('/api/signup', async (req, res) => {
   try {
@@ -779,6 +781,7 @@ app.get('*', (req, res) => {
 // ─── Start ──────────────────────────────────────────────────
 (async () => {
   try { await db.init(); } catch (e) { console.error('[DB INIT]', e.message); }
+  try { await membership.init(); } catch (e) { console.error('[MEMBERSHIP INIT]', e.message); }
   // ADMIN_EMAIL 사용자 자동 admin 보장 (재배포 시마다 멱등 실행)
   try {
     const adminUser = await db.getUserByEmail(ADMIN_EMAIL);
