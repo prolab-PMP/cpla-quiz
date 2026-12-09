@@ -4,7 +4,7 @@ const crypto = require('crypto');
 const path = require('path');
 
 module.exports = function membership(app, options) {
-  const { requireAuth, requireAdmin, db, site, host } = options;
+  const { requireAuth, requireAdmin, db } = options;
   const pool = options.pool || (process.env.DATABASE_URL ? new (require('pg').Pool)({
     connectionString: process.env.DATABASE_URL,
     ssl: { rejectUnauthorized: false }, max: 2,
@@ -44,25 +44,6 @@ module.exports = function membership(app, options) {
       return res.status(403).json({ error: '화면을 새로고침한 뒤 다시 신청해 주세요.' });
     }
     next();
-  }
-  async function notify(request, email) {
-    if (!process.env.MEMBERSHIP_MAIL_URL || !process.env.MEMBERSHIP_MAIL_TOKEN) return false;
-    const details = request.kind === 'purchase'
-      ? `${site}\n3개월 이용권 · 9,000원\n주문번호 ${request.details.orderNumber}\n추천인 ${request.details.referrerEmail || '없음'}`
-      : `${site}\nSNS 공유 1개월 신청\n게시글 ${request.details.snsUrl}`;
-    try {
-      const result = await fetch(process.env.MEMBERSHIP_MAIL_URL, {
-        method: 'POST', signal: AbortSignal.timeout(22000),
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.MEMBERSHIP_MAIL_TOKEN },
-        body: JSON.stringify({ site: host.split('.')[0], id: request.id, kind: request.kind, email, details }),
-      });
-      if (!result.ok) throw new Error('delivery_failed');
-      await pool.query('UPDATE wx_membership_requests SET email_sent=TRUE WHERE id=$1', [request.id]);
-      return true;
-    } catch (error) {
-      console.warn('[MEMBERSHIP] email notification failed', request.id);
-      return false;
-    }
   }
   function fail(res, error) {
     console.error('[MEMBERSHIP]', error.message);
@@ -118,8 +99,7 @@ module.exports = function membership(app, options) {
       [crypto.randomUUID(), req.user.id, kind, reference, details]);
       if (!result.rows[0]) return res.json({ ok: true, duplicate: true });
       const request = result.rows[0];
-      const emailSent = await notify(request, req.user.email);
-      res.json({ ok: true, id: request.id, emailSent });
+      res.json({ ok: true, id: request.id, emailSent: false, mailMethod: 'gmail' });
     } catch (error) { fail(res, error); }
   });
   app.get('/api/membership/admin', requireAuth, requireAdmin, async (req, res) => {

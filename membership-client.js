@@ -72,18 +72,43 @@
     area.querySelector('.wx-request-form:not([hidden]) input').focus();
     say('가입 이메일은 자동으로 전달됩니다.');
   }));
-  forms.forEach(form => form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (!member || !form.reportValidity()) return;
-    const button = form.querySelector('button[type=submit]');button.disabled=true;say('신청을 보내는 중입니다.');
-    try {
+  forms.forEach(form => {
+    form.querySelector('button[type=submit]').textContent = form.dataset.kind === 'purchase' ? 'Gmail로 등록 신청' : 'Gmail로 SNS 신청';
+    const guide = document.createElement('small');
+    guide.textContent = '신청을 저장한 뒤 Gmail 작성창을 엽니다. 받는 사람과 신청 내용이 자동으로 입력되며, Gmail에서 보내기를 눌러주세요.';
+    form.append(guide);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!member || !form.reportValidity()) return;
       const body = Object.fromEntries(new FormData(form));body.kind=form.dataset.kind;
-      const response=await fetch('/api/membership/requests',{method:'POST',headers:{'Content-Type':'application/json','X-Membership-CSRF':member.csrf},body:JSON.stringify(body)});
-      const result=await response.json();
-      if (!response.ok) throw new Error(result.error);
-      if (result.duplicate) say(result.status==='approved'?'이미 적용된 신청입니다.':'이미 접수된 신청입니다. 확인 후 적용됩니다.');
-      else say(result.emailSent?'신청과 이메일 알림이 전달되었습니다. 확인 후 적용됩니다.':'신청이 저장되었습니다. 이메일 알림 전송이 지연되어 관리자 신청함에서 확인 후 처리합니다.');
-    } catch (error) { say(error.message || '연결이 끊겼습니다. 다시 시도해 주세요.'); }
-    finally {button.disabled=false;}
-  }));
+      const button = form.querySelector('button[type=submit]');button.disabled=true;
+      const popup = window.open('', '_blank');
+      if (popup) popup.opener = null;
+      say('신청을 저장하는 중입니다.');
+      try {
+        const response=await fetch('/api/membership/requests',{method:'POST',headers:{'Content-Type':'application/json','X-Membership-CSRF':member.csrf},body:JSON.stringify(body)});
+        const result=await response.json();
+        if (!response.ok) throw new Error(result.error);
+        if (result.status === 'approved') {
+          if (popup) popup.close();
+          say('이미 적용된 신청입니다.');
+          return;
+        }
+        const kindName = body.kind === 'purchase' ? '구매 등록 신청' : 'SNS 공유 신청';
+        const lines = ['사이트 ' + (siteName || 'WayExam'), '웹사이트 ' + location.origin + '/', '가입 이메일 ' + member.email];
+        if (result.id) lines.push('신청번호 ' + result.id);
+        if (body.kind === 'purchase') lines.push('이용권 3개월 · 9,000원', '주문번호 ' + body.orderNumber, '추천인 ' + (body.referrerEmail || '없음'));
+        else lines.push('SNS 게시글 ' + body.snsUrl);
+        lines.push('', '신청 확인 및 승인', location.origin + '/membership-admin');
+        const gmail = new URL('https://mail.google.com/mail/');
+        gmail.search = new URLSearchParams({view:'cm',fs:'1',to:'songodinfo1@gmail.com',su:'[WayExam ' + (siteName || '') + '] ' + kindName,body:lines.join('\n')}).toString();
+        if (popup && !popup.closed) popup.location.replace(gmail.href);
+        status.replaceChildren(document.createTextNode('신청을 저장했습니다. Gmail 작성창에서 보내기를 눌러주세요. '));
+        const link = document.createElement('a');link.href=gmail.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Gmail 작성창 열기';status.append(link);
+      } catch (error) {
+        if (popup && !popup.closed) popup.close();
+        say(error.message || '연결이 끊겼습니다. 다시 시도해 주세요.');
+      } finally {button.disabled=false;}
+    });
+  });
 })();
