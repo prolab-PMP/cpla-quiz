@@ -100,9 +100,9 @@
       };
       platform.addEventListener('change', updatePlatform);updatePlatform();
     }
-    form.querySelector('button[type=submit]').textContent = form.dataset.kind === 'purchase' ? 'Gmail로 등록 신청' : 'Gmail로 SNS 신청';
+    form.querySelector('button[type=submit]').textContent = form.dataset.kind === 'purchase' ? '등록 신청 보내기' : 'SNS 확인 신청 보내기';
     const guide = document.createElement('small');
-    guide.textContent = '신청을 저장한 뒤 Gmail 작성창을 엽니다. 받는 사람과 신청 내용이 자동으로 입력되며, Gmail에서 보내기를 눌러주세요.';
+    guide.textContent = '신청하면 관리자에게 알림 메일이 자동으로 전송됩니다.';
     form.append(guide);
     form.addEventListener('submit', async event => {
       event.preventDefault();
@@ -111,31 +111,21 @@
       if (!form.reportValidity()) return;
       const body = Object.fromEntries(new FormData(form));body.kind=form.dataset.kind;
       const button = form.querySelector('button[type=submit]');button.disabled=true;
-      const popup = window.open('', '_blank');
-      if (popup) popup.opener = null;
       say('신청을 저장하는 중입니다.');
       try {
         const response=await fetch('/api/membership/requests',{method:'POST',headers:{'Content-Type':'application/json','X-Membership-CSRF':member.csrf},body:JSON.stringify(body)});
         const result=await response.json();
         if (!response.ok) throw new Error(result.error);
         if (result.status === 'approved') {
-          if (popup) popup.close();
           say('이미 적용된 신청입니다.');
           return;
         }
-        const kindName = body.kind === 'purchase' ? '구매 등록 신청' : 'SNS 공유 신청';
-        const lines = ['사이트 ' + (siteName || 'WayExam'), '웹사이트 ' + location.origin + '/', '가입 이메일 ' + member.email];
-        if (result.id) lines.push('신청번호 ' + result.id);
-        if (body.kind === 'purchase') lines.push('신청 이용권 1년', '구매처 ' + (body.platform === 'kmong' ? '크몽' : '네이버'), ...(body.platform === 'kmong' ? ['크몽 아이디 ' + body.kmongId] : []), '주문번호 ' + (body.orderNumber || '구매자 아이디로 확인 요청'), '추천인 ' + (body.referrerEmail || '없음'));
-        else lines.push('SNS 게시글 ' + body.snsUrl);
-        lines.push('', '신청 확인 및 승인', location.origin + '/membership-admin');
-        const gmail = new URL('https://mail.google.com/mail/');
-        gmail.search = new URLSearchParams({view:'cm',fs:'1',to:'songodinfo1@gmail.com',su:'[WayExam ' + (siteName || '') + '] ' + kindName,body:lines.join('\n')}).toString();
-        if (popup && !popup.closed) popup.location.replace(gmail.href);
-        status.replaceChildren(document.createTextNode('신청을 저장했습니다. Gmail 작성창에서 보내기를 눌러주세요. '));
-        const link = document.createElement('a');link.href=gmail.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Gmail 작성창 열기';status.append(link);
+        say(result.emailSent
+          ? '등록 신청을 접수했고 관리자에게 알림 메일을 보냈습니다.'
+          : '등록 신청을 접수했습니다. 알림 메일은 자동 재시도 중이며 다시 신청하지 않아도 됩니다.');
+        const history = area.querySelector('.wx-request-history');
+        history.textContent = (body.kind === 'purchase' ? '이용권 등록' : 'SNS 공유') + ' · 확인 중';
       } catch (error) {
-        if (popup && !popup.closed) popup.close();
         say(error.message || '연결이 끊겼습니다. 다시 시도해 주세요.');
       } finally {button.disabled=false;}
     });

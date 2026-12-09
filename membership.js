@@ -9,6 +9,7 @@ module.exports = function membership(app, options) {
     connectionString: process.env.DATABASE_URL,
     ssl: { rejectUnauthorized: false }, max: 2,
   }) : null);
+  const notifications = require('./membership-notifications')(pool, {site:'cpla'});
   let initialized;
   function init() {
     if (!pool) return Promise.reject(new Error('신청 저장소를 연결하지 못했습니다. 이메일로 문의해 주세요.'));
@@ -20,6 +21,8 @@ module.exports = function membership(app, options) {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), reviewed_at TIMESTAMPTZ,
         reviewed_by INTEGER, UNIQUE (user_id, kind, reference)
       );
+      ALTER TABLE wx_membership_requests ADD COLUMN IF NOT EXISTS email_attempts INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE wx_membership_requests ADD COLUMN IF NOT EXISTS email_last_attempt TIMESTAMPTZ;
       CREATE TABLE IF NOT EXISTS wx_membership_payments (
         order_number TEXT PRIMARY KEY, user_id INTEGER NOT NULL,
         request_id TEXT UNIQUE NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -36,7 +39,7 @@ module.exports = function membership(app, options) {
         AND NOT EXISTS (SELECT 1 FROM wx_membership_payments p WHERE p.user_id=u.id)
         AND NOT EXISTS (SELECT 1 FROM wx_membership_awards a WHERE a.kind='sns' AND a.source_user_id=u.id)
       ON CONFLICT DO NOTHING;
-    `).catch(error => { initialized = null; throw error; });
+    `).then(result => { notifications.start(); return result; }).catch(error => { initialized = null; throw error; });
     return initialized;
   }
   function csrf(req, res, next) {
@@ -101,7 +104,10 @@ module.exports = function membership(app, options) {
       }
       const existing = await pool.query('SELECT * FROM wx_membership_requests WHERE user_id=$1 AND kind=$2 AND reference=$3', [req.user.id, kind, reference]);
       const old = existing.rows[0];
-      if (old && old.status !== 'rejected') return res.json({ ok: true, duplicate: true, emailSent: old.email_sent, id: old.id, status: old.status });
+      if (old && old.status !== 'rejected') {
+        const emailSent = old.email_sent || (old.status === 'pending' && await notifications.send(old.id));
+        return res.json({ok:true,duplicate:true,emailSent:!!emailSent,emailQueued:!emailSent,id:old.id,status:old.status});
+      }
       const count = await pool.query("SELECT COUNT(*)::integer AS count FROM wx_membership_requests WHERE user_id=$1 AND created_at>NOW()-INTERVAL '1 day'", [req.user.id]);
       if (count.rows[0].count >= 5) return res.status(429).json({ error: '오늘 신청한 내역을 확인해 주세요. 추가 신청은 내일 가능합니다.' });
       const result = await pool.query(`INSERT INTO wx_membership_requests (id,user_id,kind,reference,details)
@@ -111,7 +117,8 @@ module.exports = function membership(app, options) {
       [crypto.randomUUID(), req.user.id, kind, reference, details]);
       if (!result.rows[0]) return res.json({ ok: true, duplicate: true });
       const request = result.rows[0];
-      res.json({ ok: true, id: request.id, emailSent: false, mailMethod: 'gmail' });
+      const emailSent = await notifications.send(request.id);
+      res.json({ok:true,id:request.id,emailSent,emailQueued:!emailSent});
     } catch (error) { fail(res, error); }
   });
   app.get('/api/membership/admin', requireAuth, requireAdmin, async (req, res) => {
@@ -191,6 +198,7 @@ module.exports = function membership(app, options) {
       res.status(400).json({ error: error.message || '승인 처리에 실패했습니다.' });
     } finally { if (connection) connection.release(); }
   });
+  void init().catch(() => {});
   return { init };
 };
 
