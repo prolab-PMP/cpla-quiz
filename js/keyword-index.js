@@ -1,100 +1,214 @@
 (() => {
-  const section = document.getElementById('keywords');
-  if (!section) return;
-  const query = document.getElementById('kw-query');
-  const order = document.getElementById('kw-order');
-  const list = document.getElementById('kw-results');
-  const status = document.getElementById('kw-status');
-  const more = document.getElementById('kw-more');
-  const retry = document.getElementById('kw-retry');
-  const collator = new Intl.Collator('ko', {numeric:true});
-  const normalize = value => value.normalize('NFKC').toLocaleLowerCase('ko').replace(/\s+/g, '');
-  let phase = 'idle', entries = [], yearsLabel = '', limit = 6, restricted = false;
+  const root = document.querySelector('[data-keyword-view]');
+  if (!root) return;
+  const home = root.dataset.keywordView === 'subjects';
+  const results = root.querySelector('[data-results]');
+  const status = root.querySelector('[role="status"]');
+  const query = root.querySelector('input[type="search"]');
+  const prev = root.querySelector('[data-prev]');
+  const next = root.querySelector('[data-next]');
+  const more = root.querySelector('[data-more]');
+  const retry = root.querySelector('[data-retry]');
+  const levels = root.querySelector('[data-level]');
+  const order = root.querySelector('[data-order]');
+  const minimum = root.querySelector('[data-min]');
+  const compare = new Intl.Collator('ko', {numeric: true}).compare;
+  const normalized = value => value.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  let groups = [], limit = 30, loading = false;
+  const byFrequency = (a, b) => b.count - a.count || compare(a.name, b.name);
+  function node(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function makeGroups(data) {
+    const allowed = Array.isArray(data.allowedKeywords) && !data.user?.is_admin
+      ? new Set(data.allowedKeywords) : null;
+    const subjects = new Map();
+    function subject(name, level = '') {
+      if (!subjects.has(name)) subjects.set(name, {name, level, playable: new Map(), rows: []});
+      const group = subjects.get(name);
+      if (level) group.level = level;
+      return group;
+    }
+    for (const [level, meta] of Object.entries(data.meta?.levels || {})) {
+      for (const entry of meta.subjects || []) subject(entry.name, level);
+    }
+    const books = document.getElementById('bk-data');
+    if (books) {
+      for (const book of JSON.parse(books.textContent).books || []) subject(book.s);
+    }
+    for (const p of data.problems) {
+      if (!p.subject) continue;
+      const {playable} = subject(p.subject, p.level);
+      for (const name of new Set(p.keywords || [])) {
+        if (typeof name !== 'string' || !name.trim() || (allowed && !allowed.has(name))) continue;
+        playable.set(name, (playable.get(name) || 0) + 1);
+      }
+    }
+    const totals = data.fullSubjectKeywords || {};
+    for (const name of Object.keys(totals)) subject(name);
+    for (const group of subjects.values()) {
+      const counts = new Map(group.playable);
+      for (const [name, count] of totals[group.name] || []) {
+        if (typeof name === 'string' && count > 0) counts.set(name, Number(count));
+      }
+      group.rows = Array.from(counts, ([name, count]) => ({
+        name, count, playable: group.playable.has(name)
+      })).sort(byFrequency);
+    }
+    return [...subjects.values()].filter(group => group.rows.length);
+  }
+
+  function row(item, i, subject, level) {
+    const li = node('li');
+    const a = node('a', 'kr-row');
+    const params = new URLSearchParams({mode: 'keyword', keyword: item.name});
+    if (subject) params.set('subject', subject);
+    if (level) params.set('level', level);
+    a.href = item.playable ? 'exam.html?' + params : '/#membership';
+    const name = node('span', 'kr-word', item.name);
+    if (!item.playable) name.append(node('small', 'kr-locked', '이용권'));
+    a.append(node('span', 'kr-rank', String(i + 1)), name,
+      node('span', 'kr-count', item.count.toLocaleString('ko-KR') + '회'));
+    li.append(a);
+    return li;
+  }
+
+  function subjectCard(group, items, index) {
+    const card = node('article', 'kr-card');
+    card.append(node('h3', '', group.name));
+    const list = node('ol', 'kr-list');
+    list.id = 'kr-subject-' + index;
+    const top = items.slice(0, 60);
+    function draw(expanded) {
+      list.replaceChildren(...top.slice(0, expanded ? 60 : 10).map((item, i) => row(item, i, group.name, group.level)));
+    }
+    draw(false);
+    card.append(list);
+    if (top.length > 10) {
+      const btn = node('button', 'kr-expand', '더 보기 · ' + top.length + '개');
+      btn.type = 'button';
+      btn.setAttribute('aria-controls', list.id);
+      btn.setAttribute('aria-expanded', 'false');
+      btn.addEventListener('click', () => {
+        const expand = btn.getAttribute('aria-expanded') !== 'true';
+        draw(expand);
+        btn.setAttribute('aria-expanded', String(expand));
+        btn.textContent = expand ? '접기' : '더 보기 · ' + top.length + '개';
+        if (!expand) card.scrollIntoView({block:'nearest', inline:'nearest'});
+      });
+      card.append(btn);
+    }
+    return card;
+  }
+
+  function syncArrows() {
+    if (!home) return;
+    const overflow = results.scrollWidth - results.clientWidth;
+    prev.disabled = results.scrollLeft < 2;
+    next.disabled = results.scrollLeft >= overflow - 2;
+    prev.parentElement.hidden = overflow <= 2;
+  }
+  function moveCard(delta) {
+    const card = results.firstElementChild;
+    if (!card) return;
+    const step = card.getBoundingClientRect().width + parseFloat(getComputedStyle(results).columnGap);
+    results.scrollBy({left: delta * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  }
 
   function render() {
-    if (phase !== 'ready') return;
-    const search = normalize(query.value);
-    const results = entries.filter(item => !search || item.search.some(value => value.includes(search)));
-    if (order.value === 'name') results.sort((a,b) => collator.compare(a.name,b.name));
-    const previous = list.children.length;
-    const frag = document.createDocumentFragment();
-    for (const item of results.slice(0,limit)) {
-      const li = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = 'exam.html?' + new URLSearchParams({mode:'keyword',keyword:item.name});
-      const label = document.createElement('span');
-      const title = document.createElement('strong');
-      title.textContent = item.name;
-      const meta = document.createElement('small');
-      meta.textContent = item.subjects.slice(0,2).join(' · ') +
-        (item.subjects.length > 2 ? ' 외 '+(item.subjects.length-2)+'과목' : '');
-      if (item.years.size > 1) meta.textContent += ' · '+item.years.size+'개 연도 출제';
-      const count = document.createElement('span');
-      count.className = 'kw-count';
-      count.textContent = item.count.toLocaleString('ko-KR') + '문항 →';
-      label.append(title,meta); link.append(label,count); li.append(link); frag.append(li);
+    const needle = normalized(query.value);
+    const visible = groups.filter(g => !levels?.value || g.level === levels.value);
+    if (home) {
+      const cards = [];
+      for (const group of visible) {
+        const matchSubject = normalized(group.name).includes(needle);
+        const items = group.rows.filter(r => matchSubject || normalized(r.name).includes(needle));
+        if (items.length) cards.push(subjectCard(group, items, cards.length));
+      }
+      results.replaceChildren(...cards);
+      results.scrollLeft = 0;
+      status.textContent = cards.length ? '' : '조건에 맞는 키워드가 없습니다.';
+      requestAnimationFrame(syncArrows);
+      return;
     }
-    list.replaceChildren(frag);
-    more.hidden = results.length <= limit;
-    if (results.length) {
-      status.textContent = yearsLabel + '풀이 가능 · 키워드 ' + results.length.toLocaleString('ko-KR') + '개';
-    } else if (search) {
-      status.textContent = '일치하는 키워드가 없습니다. 단어를 짧게 입력하거나 과목명으로 검색해 보세요.';
-    } else {
-      status.textContent = restricted ? '현재 이용 범위에서 풀 수 있는 키워드 문항이 없습니다.' : '등록된 키워드가 없습니다.';
+    const all = new Map();
+    for (const group of visible) {
+      for (const item of group.rows) {
+        let entry = all.get(item.name);
+        if (!entry) {
+          entry = {name: item.name, count: 0, playable: false, subjects: []};
+          all.set(item.name, entry);
+        }
+        entry.count += item.count;
+        entry.playable ||= item.playable;
+        entry.subjects.push(group.name);
+      }
     }
-    return previous;
+    const sorted = [...all.values()].filter(r => r.count >= Number(minimum.value) &&
+      (!needle || [r.name, ...r.subjects].some(s => normalized(s).includes(needle))));
+    sorted.sort(order.value === 'name' ? (a,b) => compare(a.name,b.name) : byFrequency);
+    results.replaceChildren(...sorted.slice(0, limit).map((item, i) => row(item, i, '', levels.value)));
+    more.hidden = sorted.length <= limit;
+    status.textContent = sorted.length ? '키워드 ' + sorted.length.toLocaleString('ko-KR') + '개' : '조건에 맞는 키워드가 없습니다.';
   }
 
   async function load() {
-    if (phase === 'ready' || phase === 'loading') return;
-    phase = 'loading'; retry.hidden = true;
-    status.textContent = '풀 수 있는 문항의 키워드를 불러오는 중입니다.';
+    if (loading) return;
+    loading = true;
+    retry.hidden = true;
+    status.textContent = '키워드를 불러오는 중입니다.';
     try {
-      const response = await fetch('/api/problems', {credentials:'same-origin',cache:'no-store'});
-      if (!response.ok) throw Error('problems unavailable');
-      const data = await response.json();
-      if (!Array.isArray(data.problems)) throw Error('missing problems');
-      const allowed = Array.isArray(data.allowedKeywords) && !data.user?.is_admin ? new Set(data.allowedKeywords) : null;
-      restricted = allowed !== null;
-      const terms = new Map(), years = new Set();
-      for (const problem of data.problems) {
-        if (problem.year) years.add(String(problem.year));
-        for (const name of new Set(problem.keywords || [])) {
-          if (typeof name !== 'string' || !name.trim() || (allowed && !allowed.has(name))) continue;
-          let row = terms.get(name);
-          if (!row) { row = {name,count:0,subjects:new Set(),years:new Set()}; terms.set(name,row); }
-          row.count++;
-          if (problem.subject) row.subjects.add(problem.subject);
-          if (problem.year) row.years.add(String(problem.year));
-        }
+      if (window.__ACCESS_READY__) await window.__ACCESS_READY__;
+      let data = window.__ACCESS__;
+      if (!Array.isArray(data?.problems)) {
+        const res = await fetch('/api/problems', {credentials:'same-origin', cache:'no-store'});
+        if (!res.ok) throw Error('load');
+        data = await res.json();
       }
-      entries = [...terms.values()].map(row => {
-        const subjects = [...row.subjects].sort(collator.compare);
-        return {...row,subjects,search:[row.name,...subjects].map(normalize)};
-      }).sort((a,b) => b.count-a.count || collator.compare(a.name,b.name));
-      const sorted = [...years].sort(collator.compare);
-      yearsLabel = sorted.length === 0 ? '' : (sorted.length === 1 ? sorted[0] : sorted[0]+'–'+sorted.at(-1))+'년 ';
-      phase = 'ready';render();
+      if (!Array.isArray(data.problems)) throw Error('data');
+      groups = makeGroups(data);
+      if (levels) {
+        const values = [...new Set(groups.map(g => g.level).filter(Boolean))].sort(compare);
+        levels.hidden = !values.length;
+        for (const level of values) levels.add(new Option(level, level));
+        const selected = new URLSearchParams(location.search).get('level');
+        if (values.includes(selected)) levels.value = selected;
+      }
+      render();
     } catch {
-      phase = 'error';
-      status.textContent = '키워드를 불러오지 못했습니다. 연결 상태를 확인하고 다시 시도해 주세요.';
+      status.textContent = '키워드를 불러오지 못했습니다.';
       retry.hidden = false;
+    } finally {
+      loading = false;
     }
   }
-  function update() {limit=6; if (phase === 'ready') render(); else load();}
-  query.addEventListener('input',update);order.addEventListener('change',update);
-  section.addEventListener('focusin',() => {if (phase==='idle') load();});
-  retry.addEventListener('click',load);
-  more.addEventListener('click',() => {
-    limit+=12;
-    const next=render();
-    list.children[next]?.querySelector('a')?.focus({preventScroll:true});
-  });
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(items => {
-      if (items.some(item=>item.isIntersecting)) {observer.disconnect();load();}
-    },{rootMargin:'320px 0px'});
-    observer.observe(section);
-  } else load();
+
+  function filter() { limit = 30; if (!loading && retry.hidden) render(); }
+  query.addEventListener('input', filter);
+  retry.addEventListener('click', load);
+  if (home) {
+    prev.addEventListener('click', () => moveCard(-1));
+    next.addEventListener('click', () => moveCard(1));
+    results.addEventListener('scroll', syncArrows, {passive:true});
+    window.addEventListener('resize', syncArrows);
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting)) { observer.disconnect(); load(); }
+      }, {rootMargin:'320px'});
+      observer.observe(root);
+    } else load();
+  } else {
+    for (const select of [levels, order, minimum]) select.addEventListener('change', filter);
+    more.addEventListener('click', () => {
+      const previous = results.children.length;
+      limit += 60;
+      render();
+      results.children[previous]?.querySelector('a')?.focus({preventScroll:true});
+    });
+    load();
+  }
 })();
