@@ -3,6 +3,41 @@
   if (!area) return;
   const status = area.querySelector('.wx-member-status');
   const forms = area.querySelectorAll('.wx-request-form');
+  const siteNames = {
+    health: '산업보건지도사', safety: '산업안전지도사', cpla: '공인노무사',
+    appraiser: '감정평가사', fire: '소방시설관리사', tax: '세무사',
+    welfare: '사회복지사 1급', realtor: '공인중개사', house: '주택관리사보',
+  };
+  const siteKey = location.hostname.split('.')[0];
+  const siteName = siteNames[siteKey];
+  if (siteName) {
+    const share = document.createElement('div');
+    share.className = 'wx-sns-share';
+    const heading = document.createElement('div');
+    heading.className = 'wx-sns-share-head';
+    const title = document.createElement('strong');title.textContent = 'SNS 소개글';
+    const copy = document.createElement('button');copy.type = 'button';copy.textContent = '소개글 복사';
+    heading.append(title, copy);
+    const draft = document.createElement('textarea');
+    draft.setAttribute('aria-label', 'SNS 소개글');draft.rows = 10;
+    draft.value = `${siteName} 기출 공부에 활용할 수 있는 WayExam을 공유합니다.\n\n` +
+      `• 과목별·연도별로 기출문제 풀기\n` +
+      `• 출제 키워드로 필요한 문제 찾기\n` +
+      `• 정답과 해설을 확인하며 복습하기\n` +
+      `• 오답노트·북마크로 다시 풀 문제 모으기\n` +
+      `• 유료 이용권으로 전 회차 풀이와 학습현황 확인하기\n\n` +
+      `일부 기출은 가입 없이 먼저 풀어볼 수 있습니다.\n` +
+      `https://${siteKey}.wayexam.com/\n\n` +
+      `SNS 공유 혜택으로 이용기간 1개월을 제공받을 수 있습니다.\n` +
+      `#${siteName.replace(/\s/g, '')} #기출문제 #WayExam`;
+    const feedback = document.createElement('span');feedback.className = 'wx-sns-copy-status';feedback.setAttribute('role', 'status');
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(draft.value);feedback.textContent = '소개글을 복사했습니다. SNS에 붙여넣어 주세요.'; }
+      catch { draft.focus();draft.select();feedback.textContent = '소개글을 선택했습니다. 복사한 뒤 SNS에 붙여넣어 주세요.'; }
+    });
+    share.append(heading, draft, feedback);
+    area.querySelector('.wx-benefits').append(share);
+  }
   let member = null;
   let ready;
   const say = text => { status.textContent = text; };
