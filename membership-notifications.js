@@ -7,7 +7,9 @@ module.exports = function membershipNotifications(pool, options = {}) {
   let timer;
   let running = false;
   const allowed = new Set(['safety','health','cpla','appraiser','tax','welfare','realtor','house','fire']);
-  function configured() { return !!pool && !!endpoint && !!token && allowed.has(site); }
+  function configured() {
+    return process.env.MEMBERSHIP_MAIL_ENABLED === 'true' && !!pool && !!endpoint && !!token && allowed.has(site);
+  }
   function description(request) {
     const d = request.details || {};
     if (request.kind === 'sns') return 'SNS 게시글 ' + (d.snsUrl || '');
