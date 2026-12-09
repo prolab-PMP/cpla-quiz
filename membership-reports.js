@@ -9,7 +9,8 @@ module.exports=function reports(pool,{site}) {
     try {
       const result=await pool.query(`SELECT r.id,r.user_id,u.email,r.kind,r.status,r.created_at,
         r.provisioned_at,r.access_until,r.reviewed_at,r.details->>'platform' AS platform,
-        r.details->>'kmongId' AS kmong_id,r.details->>'orderNumber' AS order_number,
+        r.details->>'kmongId' AS kmong_id,r.details->>'naverIdentifier' AS naver_identifier,
+        r.details->>'naverIdentifierType' AS naver_identifier_type,r.details->>'orderNumber' AS order_number,
         r.details->>'verifiedOrderNumber' AS verified_order_number,
         r.details->>'verificationNote' AS verification_note,
         r.details->>'verificationCheckedAt' AS verification_checked_at,

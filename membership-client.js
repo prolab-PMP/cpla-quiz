@@ -95,8 +95,9 @@
         kmong.closest('label').hidden = !isKmong;
         kmong.disabled = !isKmong;kmong.required = isKmong;
         order.required = !isKmong;
-        form.querySelector('[data-order-label]').textContent = isKmong ? '크몽 주문번호 · 선택' : '주문번호';
-        order.placeholder = isKmong ? '모르면 비워두세요' : '구매처 주문번호';
+        form.querySelector('[data-order-label]').textContent = isKmong ? '크몽 주문번호 · 선택' : '전화번호 뒷자리(4자리) 또는 아이디 또는 주문번호';
+        order.minLength = isKmong ? 6 : 2;
+        order.placeholder = isKmong ? '모르면 비워두세요' : '예: 1234 / naver_id / 주문번호';
       };
       platform.addEventListener('change', updatePlatform);updatePlatform();
     }
@@ -110,6 +111,7 @@
       if (!member) { requireSignIn(); return; }
       if (!form.reportValidity()) return;
       const body = Object.fromEntries(new FormData(form));body.kind=form.dataset.kind;
+      if(body.kind==='purchase' && body.platform==='naver'){body.naverIdentifier=body.orderNumber;delete body.orderNumber;}
       const button = form.querySelector('button[type=submit]');button.disabled=true;
       say('신청을 저장하는 중입니다.');
       try {
