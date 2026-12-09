@@ -20,15 +20,10 @@
     heading.append(title, copy);
     const draft = document.createElement('textarea');
     draft.setAttribute('aria-label', 'SNS 소개글');draft.rows = 10;
-    draft.value = `${siteName} 기출 공부에 활용할 수 있는 WayExam을 공유합니다.\n\n` +
-      `• 과목별·연도별로 기출문제 풀기\n` +
-      `• 출제 키워드로 필요한 문제 찾기\n` +
-      `• 정답과 해설을 확인하며 복습하기\n` +
-      `• 오답노트·북마크로 다시 풀 문제 모으기\n` +
-      `• 유료 이용권으로 전 회차 풀이와 학습현황 확인하기\n\n` +
-      `일부 기출은 가입 없이 먼저 풀어볼 수 있습니다.\n` +
+    draft.value = `${siteName} 기출 공부할 때 참고할 만한 사이트예요.\n\n` +
+      `과목별·연도별로 문제를 고를 수 있고, 키워드로 필요한 문제를 찾을 수 있어요. 정답과 해설도 함께 볼 수 있어서 복습하기 편한 구성이에요.\n\n` +
+      `틀린 문제나 다시 보고 싶은 문제는 오답노트와 북마크로 모아둘 수 있어요. 일부 기출은 가입 없이 먼저 풀어볼 수 있으니 한번 살펴보세요.\n\n` +
       `https://${siteKey}.wayexam.com/\n\n` +
-      `SNS 공유 혜택으로 이용기간 1개월을 제공받을 수 있습니다.\n` +
       `#${siteName.replace(/\s/g, '')} #기출문제 #WayExam`;
     const feedback = document.createElement('span');feedback.className = 'wx-sns-copy-status';feedback.setAttribute('role', 'status');
     copy.addEventListener('click', async () => {
