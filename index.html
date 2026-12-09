@@ -476,35 +476,12 @@ html{color-scheme:light}body.th-white{background:#fff}#yearbook,#sec-shelf{scrol
   body.th-white .nav ul{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
   body.th-white .nav ul li{flex:none}
 }
-</style><style>
-.wx-keywords{scroll-margin-top:100px;padding:clamp(34px,6vw,76px) 0;background:#fff;color:#20323a}
-.wx-keywords h2{margin:0 0 18px;font:inherit;font-size:clamp(25px,3vw,38px);font-weight:750;letter-spacing:-.055em;line-height:1.2}
-.kw-tools{display:flex;align-items:stretch;gap:8px;max-width:680px}
-.kw-search{flex:1;min-width:0;position:relative;display:flex;align-items:center}
-.kw-search input,.kw-tools select{box-sizing:border-box;border:1px solid #bbc9c8;border-radius:9px;background:#fff;color:#20323a;font:inherit;font-size:15px;min-height:45px}
-.kw-search input{width:100%;padding:9px 12px 9px 38px}
-.kw-search>span{position:absolute;left:13px;top:50%;transform:translateY(-58%);width:12px;height:12px;box-sizing:border-box;border:1.8px solid #597474;border-radius:50%;pointer-events:none}
-.kw-search>span::after{content:'';position:absolute;width:6px;height:2px;background:#597474;right:-5px;bottom:-2px;transform:rotate(45deg)}
-.kw-tools select{padding:0 8px;max-width:45%}
-.wx-keywords :is(input,select,a,button):focus-visible{outline:2px solid #326674;outline-offset:2px}
-.kw-status{margin:12px 0;color:#4b6266;font-size:13px;line-height:1.5}
-.kw-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;list-style:none;padding:0;margin:0}
-.kw-results li{border-top:1px solid #d8e2e0;min-width:0;margin:0;padding:0}
-.kw-results a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:13px 2px;min-height:48px;color:inherit;text-decoration:none}
-.kw-results a:hover strong{text-decoration:underline;text-underline-offset:3px}
-.kw-results strong,.kw-results small{display:block;overflow-wrap:anywhere}
-.kw-results strong{font-size:clamp(16px,2vw,19px);line-height:1.35}
-.kw-results small{margin-top:3px;color:#516567;font-size:12px;line-height:1.45}
-.kw-results .kw-count{white-space:nowrap;color:#215867;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
-.kw-more{margin:14px 0 0;min-height:44px;padding:7px 16px;background:#f5f9f8;color:#224953;border:1px solid #c6d5d3;border-radius:8px;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
-.wx-keywords [hidden]{display:none!important}
-@media(max-width:620px){.kw-results{grid-template-columns:minmax(0,1fr)}.kw-results a{padding:10px 1px}.kw-tools select{font-size:14px}}
-</style>
-<script defer src="js/keyword-index.js?v=1"></script>
+</style><link rel="stylesheet" href="css/keyword-rank.css?v=20261210-frequency">
+<script defer src="js/keyword-index.js?v=20261210-frequency"></script>
 <link rel="stylesheet" href="/membership/style.css?v=2">
 </head>
 <body class="th-white cv-b">
-<header class="nav"><div class="wrap"><a class="brand" href="/">wayexam <small class="bx">공인노무사</small></a><ul><li><a href="subjects.html">과목·키워드</a></li><li><a href="years.html">연도별</a></li><li><a href="exam2.html">2차 논술</a></li><li><a href="dashboard2.html">2차 분석</a></li><li><a href="interview.html">3차 면접</a></li><li><a href="dashboard.html">학습현황</a></li></ul><div class="act"><a class="btn" id="nav-login" href="login.html">로그인</a><a class="btn" id="nav-signup" href="signup.html">회원가입</a></div></div></header>
+<header class="nav"><div class="wrap"><a class="brand" href="/">wayexam <small class="bx">공인노무사</small></a><ul><li><a href="subjects.html">키워드</a></li><li><a href="years.html">연도별</a></li><li><a href="exam2.html">2차 논술</a></li><li><a href="dashboard2.html">2차 분석</a></li><li><a href="interview.html">3차 면접</a></li><li><a href="dashboard.html">학습현황</a></li></ul><div class="act"><a class="btn" id="nav-login" href="login.html">로그인</a><a class="btn" id="nav-signup" href="signup.html">회원가입</a></div></div></header>
 <main>
 <section class="hero"><div class="wrap"><div class="hero-copy"><h1><span>고빈도 출제 키워드 기반,</span> <span>취약분야 분석 및 오답노트로 한방에 합격.</span></h1><p>공인노무사 1차 14개년 기출을 출제 빈도순으로 풉니다.</p></div><div class="glass-seat"><a id="progress-preview" class="progress-preview" href="dashboard.html"><span class="preview-head"><strong id="preview-label">학습현황</strong><small id="preview-tag" hidden></small></span>
  <span class="preview-body"><span class="preview-wheel"><svg viewBox="0 0 120 120" class="ring" aria-hidden="true"><circle cx="60" cy="60" r="50" class="rg"/><circle cx="60" cy="60" r="50" class="rf" id="preview-ring" style="--r:0"/></svg><span class="ring-n"><b id="preview-percent">—</b><small>진도</small></span></span>
@@ -526,18 +503,19 @@ html{color-scheme:light}body.th-white{background:#fff}#yearbook,#sec-shelf{scrol
  </div></div><script type="application/json" id="bk-data">{"books": [{"s": "노동법1", "d": "노동법 Ⅰ", "sh": "노동법Ⅰ", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#e8735a", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "산업안전보건법", "n": 18}, {"k": "남녀고용평등과일가정양립지원에관한법률", "n": 15}, {"k": "기간제및단시간근로자보호등에관한법령", "n": 15}, {"k": "근로자퇴직급여보장법", "n": 14}, {"k": "근로계약", "n": 13}, {"k": "근로복지기본법", "n": 13}]}, {"s": "노동법2", "d": "노동법 Ⅱ", "sh": "노동법Ⅱ", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#f2b33d", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "노동조합", "n": 39}, {"k": "단체협약", "n": 32}, {"k": "쟁의행위", "n": 27}, {"k": "부당노동행위", "n": 26}, {"k": "노동위원회법", "n": 23}, {"k": "교원노동조합설립및운영에관한법률", "n": 20}]}, {"s": "민법", "d": "민법", "sh": "민법", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#4f9fd1", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "채무", "n": 15}, {"k": "대리", "n": 13}, {"k": "소멸시효", "n": 13}, {"k": "법인", "n": 11}, {"k": "임대차", "n": 10}, {"k": "부당이득", "n": 10}]}, {"s": "사회보험법", "d": "사회보험법", "sh": "사회보험법", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#5fb88a", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "보험료", "n": 28}, {"k": "심사", "n": 16}, {"k": "보험급여", "n": 14}, {"k": "사회보장기본법", "n": 10}, {"k": "자영업자", "n": 10}, {"k": "구직급여", "n": 10}]}, {"s": "경영학", "d": "경영학개론", "sh": "경영학", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#9a7ad8", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "조직", "n": 11}, {"k": "자본", "n": 9}, {"k": "인사평가", "n": 8}, {"k": "마케팅", "n": 7}, {"k": "재무", "n": 5}, {"k": "사회적책임", "n": 5}]}, {"s": "경제학", "d": "경제학원론", "sh": "경제학", "tag": "1차", "q": "", "lv": 0, "n": 395, "c": "#e05d6f", "fm": [["2026년", 40, "year=2026"], ["2025년", 40, "year=2025"], ["2024년", 40, "year=2024"], ["2023년", 25, "year=2023"], ["2022년", 25, "year=2022"]], "top": [{"k": "생산함수", "n": 19}, {"k": "수요곡선", "n": 15}, {"k": "임금", "n": 10}, {"k": "효용함수", "n": 9}, {"k": "인플레이션", "n": 8}, {"k": "노동시장", "n": 8}]}], "ny": 14, "fmTitle": "최근 연도별 출제"}</script></section>
 <section id="yearbook" class="wx-almanac"><div class="wrap"><header><h2>기출 연감</h2><a href="years.html">연도별 전체 보기 →</a></header>
  <div class="wx-archive-grid"><a class="wx-latest" id="wx-latest" href="exam.html?mode=year&amp;year=2026"><strong id="wx-year">2026</strong><b id="wx-round">제35회</b><span>최근 기출 무료로 풀기 →</span></a><div class="wx-years" id="wx-years" data-round="1991"></div></div></div></section>
-<section class="wx-keywords" id="keywords" aria-labelledby="kw-title">
+<section class="kr kr-home" id="keywords" data-keyword-view="subjects" aria-labelledby="kw-title">
   <div class="wrap">
-    <h2 id="kw-title">키워드로 문제 찾기</h2>
-    <div class="kw-tools">
-      <label class="kw-search"><span aria-hidden="true"></span><input type="search" id="kw-query" aria-label="키워드 또는 과목명 검색" placeholder="키워드 또는 과목명 검색" autocomplete="off" maxlength="100"></label>
-      <select id="kw-order" aria-label="키워드 정렬"><option value="count">문항 많은 순</option><option value="name">가나다순</option></select>
+    <div class="kr-head">
+      <h2 id="kw-title">과목별 키워드 출제 빈도</h2>
+      <div class="kr-arrows" hidden>
+        <button type="button" aria-label="이전 과목" aria-controls="kr-track" data-prev>←</button>
+        <button type="button" aria-label="다음 과목" aria-controls="kr-track" data-next>→</button>
+      </div>
     </div>
-    <p class="kw-status" id="kw-status" role="status">풀 수 있는 문항의 키워드를 불러오는 중입니다.</p>
-    <ul class="kw-results" id="kw-results"></ul>
-    <button class="kw-more" id="kw-more" type="button" hidden>더 보기</button>
-    <button class="kw-more" id="kw-retry" type="button" hidden>다시 불러오기</button>
-    <noscript><a href="subjects.html#keyword-search">과목·키워드 보기 →</a></noscript>
+    <div class="kr-tools"><input type="search" autocomplete="off" maxlength="100" aria-label="키워드 또는 과목명 검색" placeholder="키워드 또는 과목명 검색"><a class="kr-all" href="subjects.html">전체 키워드 보기</a></div>
+    <p class="kr-status" role="status">키워드를 불러오는 중입니다.</p>
+    <div class="kr-track" id="kr-track" data-results role="region" aria-label="과목별 출제 빈도순 키워드" tabindex="0"></div>
+    <button type="button" data-retry hidden>다시 불러오기</button>
   </div>
 </section>
  <section id="mock" class="wx-mock"><div class="wrap"><div><h2>기출 조합 모의고사</h2><p>기존 기출에서 과목별로 뽑은 15문항 · 20분 · 제출 후 해설</p></div><form action="exam.html" method="get"><input name="mode" value="mock" type="hidden"><input name="exam" value="1" type="hidden"><label>선택과목 <select name="elective"><option value="경영학">경영학개론</option><option value="경제학">경제학원론</option></select></label><button type="submit" class="wx-button">새 모의고사 시작 →</button></form></div></section>
