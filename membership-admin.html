@@ -1,57 +1,51 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WayExam 이용권 신청 관리</title><style>body{margin:24px auto;padding:0 20px;max-width:1100px;font:16px/1.65 system-ui;color:#203326;background:#f6f9f7}h1{font-size:26px}article{background:white;border:1px solid #d8e2db;border-radius:14px;padding:20px;margin:14px 0;overflow-wrap:anywhere}button,a{font:inherit}button{margin:8px 8px 0 0;padding:9px 15px;border:1px solid #b8cbbf;border-radius:8px;background:#e9f5ed;cursor:pointer}p{margin:5px 0}small{color:#597162}</style><a href="/">홈</a> · <a href="/admin.html">회원 관리</a><h1>이용권·SNS 신청</h1><p>구매처에서 실제 주문번호·구매 상품·결제 및 취소 여부를 확인한 뒤 승인해 주세요. 크몽 아이디로 접수된 신청은 구매내역에서 실제 주문번호를 찾아 입력해야 승인됩니다. 추천 혜택은 해당 회원의 첫 유료 등록 시 양쪽에 1개월씩 지급하며 추천인당 최대 6명입니다.</p><p>SNS 공유는 공개 게시글과 사이트 소개 내용을 확인한 뒤 승인해 주세요. 계정당 1회입니다.</p><p id="notice" role="status"></p><main id="requests"></main><script>
-(async () => {
-  const notice = document.querySelector('#notice');
-  let csrf;
-  async function load() {
-    const r = await fetch('/api/membership/admin', {cache:'no-store'});
-    const d = await r.json();
-    if (!r.ok) throw Error(d.error);
-    csrf = d.csrf;
-    const main = document.querySelector('#requests');main.replaceChildren();
-    for (const item of d.requests) {
-      const card = document.createElement('article');
-      const h = document.createElement('h2');h.style.fontSize = '19px';
-      h.textContent = (item.kind === 'purchase' ? '이용권 등록' : 'SNS 공유') + ' · ' + ({pending:'확인 중',approved:'승인 완료',rejected:'확인 보류'}[item.status]);
-      card.append(h);
-      const lines = [item.email, new Date(item.created_at).toLocaleString('ko-KR')];
-      const kmong = item.kind === 'purchase' && item.details.platform === 'kmong';
-      if (item.kind === 'purchase') {
-        lines.push('구매처 ' + (kmong ? '크몽' : '네이버'));
-        if (kmong) lines.push('크몽 아이디 ' + item.details.kmongId);
-        lines.push('주문번호 ' + (item.details.orderNumber || '미입력'), '추천인 ' + (item.details.referrerEmail || '없음'));
-        if (item.details.verifiedOrderNumber) lines.push('확인한 주문번호 ' + item.details.verifiedOrderNumber);
-      } else lines.push('신청번호 ' + item.id);
-      for (const text of lines) { const p=document.createElement('p');p.textContent=text;card.append(p); }
-      if (item.kind === 'sns') {
-        const a=document.createElement('a');a.href=item.details.snsUrl;a.textContent='SNS 게시글 확인';a.target='_blank';a.rel='noopener noreferrer';card.append(a);
-      }
-      let verified;
-      if (item.status === 'pending') {
-        if (kmong) {
-          const label=document.createElement('label');label.textContent='구매내역에서 확인한 실제 크몽 주문번호';label.style.display='block';
-          verified=document.createElement('input');verified.type='text';verified.maxLength=80;verified.value=item.details.orderNumber || '';verified.style.cssText='display:block;padding:10px;max-width:100%;box-sizing:border-box;font:inherit';
-          label.append(verified);card.append(label);
-        }
-        for (const [action,label] of [['approve','확인 후 승인'],['reject','보류']]) {
-          const b=document.createElement('button');b.textContent=label;
-          b.onclick=async()=>{
-            if (action === 'approve' && kmong && !/^[a-zA-Z0-9-]{6,80}$/.test(verified.value.trim())) {notice.textContent='실제 크몽 주문번호를 입력해 주세요.';verified.focus();return;}
-            if (action === 'approve' && !confirm('구매 상품과 결제를 확인했으며 이용기간을 적용하시겠습니까?')) return;
-            b.disabled=true;
-            try {
-              const r=await fetch('/api/membership/admin/'+item.id,{method:'POST',headers:{'Content-Type':'application/json','X-Membership-CSRF':csrf},body:JSON.stringify({action,verifiedOrderNumber:verified?.value || ''})});
-              const d=await r.json();if(!r.ok)throw Error(d.error);
-              notice.textContent=d.referralGranted?'처리되었습니다. 추천인과 가입자에게 각각 1개월도 적용했습니다.':'처리되었습니다.';
-              await load();
-            } catch(e) {notice.textContent=e.message;b.disabled=false;}
-          };
-          card.append(b);
-        }
-      }
-      main.append(card);
-    }
-    if (!d.requests.length) notice.textContent='접수된 신청이 없습니다.';
-  }
-  try {await load();} catch(e) {notice.textContent=e.message;}
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WayExam 이용권 신청 관리</title>
+<style>body{margin:24px auto;padding:0 20px;max-width:1100px;font:16px/1.65 system-ui;color:#24364b;background:#f7f9fc}h1{font-size:26px}article{background:white;border:1px solid #d9e1eb;border-radius:14px;padding:20px;margin:14px 0;overflow-wrap:anywhere}button,a,input,textarea{font:inherit}button{margin:8px 8px 0 0;padding:9px 15px;border:1px solid #aebdd0;border-radius:8px;background:#eaf1fa;cursor:pointer}button.danger{color:#a52d36;background:#fff2f2}p{margin:5px 0}label{display:block;margin-top:10px}input,textarea{display:block;padding:9px;width:100%;box-sizing:border-box;max-width:600px}small{color:#5d6e83}</style>
+<a href="/">홈</a> · <a href="/admin.html">회원 관리</a><h1>이용권 및 SNS 신청</h1>
+<p>이용권은 신청 즉시 1년간 적용됩니다. 크몽과 네이버에서 상품, 결제, 취소 여부를 대조한 뒤 구매 확인을 기록하세요. 구매 확인은 이용기간을 다시 늘리지 않습니다.</p>
+<p>미확인 내역은 메모로 남기고 일일보고에 포함합니다. 운영자의 취소 지시가 있을 때만 회수하세요. SNS 공유는 게시글 확인 후 1개월을 적용합니다.</p>
+<button id="download">신청내역 JSON 내려받기</button><p id="notice" role="status"></p><main id="requests"></main>
+<script>
+(async()=>{
+ const notice=document.querySelector('#notice');let csrf,items=[];
+ const labels={pending:'확인 중',provisional:'이용 중 (구매 확인 전)',approved:'구매 확인 완료',rejected:'보류',revoked:'회수 완료'};
+ async function load(){
+  const r=await fetch('/api/membership/admin',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error);
+  csrf=d.csrf;items=d.requests;const main=document.querySelector('#requests');main.replaceChildren();
+  for(const item of items){
+   const card=document.createElement('article'),h=document.createElement('h2');h.style.fontSize='19px';h.textContent=(item.kind==='purchase'?'이용권':'SNS')+' · '+(labels[item.status]||item.status);card.append(h);
+   const kmong=item.kind==='purchase'&&item.details.platform==='kmong';
+   const lines=['신청번호 '+item.id,item.email,'신청 '+new Date(item.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})];
+   if(item.kind==='purchase'){
+    lines.push('구매처 '+(kmong?'크몽':'네이버'),'크몽 아이디 '+(item.details.kmongId||'해당 없음'),'주문번호 '+(item.details.verifiedOrderNumber||item.details.orderNumber||'미입력'));
+    lines.push('자동 등록 '+(item.provisioned_at?new Date(item.provisioned_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'미적용'),'현재 이용기한 '+(item.premium_until?new Date(item.premium_until).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):item.is_premium?'무기한':'없음'));
+    if(item.details.verificationNote)lines.push('확인 메모 '+item.details.verificationNote);
+    if(item.details.revokeReason)lines.push('회수 사유 '+item.details.revokeReason);
+   }
+   for(const text of lines){const p=document.createElement('p');p.textContent=text;card.append(p);}
+   if(item.kind==='sns'){const a=document.createElement('a');a.href=item.details.snsUrl;a.textContent='SNS 게시글 확인';a.target='_blank';a.rel='noopener noreferrer';card.append(a);}
+   if(item.status==='revoked'||item.status==='rejected'){main.append(card);continue;}
+   let verified;
+   if(kmong&&item.status!=='approved'){
+    const label=document.createElement('label');label.textContent='구매내역에서 확인한 실제 주문번호';verified=document.createElement('input');verified.maxLength=80;verified.value=item.details.orderNumber||'';label.append(verified);card.append(label);
+   }
+   const label=document.createElement('label');label.textContent='확인 결과 또는 취소 지시 및 회수 사유';const reason=document.createElement('textarea');reason.rows=2;reason.maxLength=2000;label.append(reason);card.append(label);
+   const actions=[];
+   if(['pending','provisional'].includes(item.status))actions.push(['approve',item.kind==='purchase'?'구매 확인 기록':'SNS 확인 후 적용']);
+   actions.push(['flag','미확인 메모 저장 (권한 유지)']);
+   if(item.provisioned_at||item.status==='approved')actions.push(['revoke','취소 지시에 따라 회수']);else actions.push(['reject','보류']);
+   for(const [action,text]of actions){
+    const b=document.createElement('button');b.textContent=text;if(action==='revoke')b.className='danger';
+    b.onclick=async()=>{
+     if(action==='approve'&&kmong&&!/^[a-zA-Z0-9-]{6,80}$/.test(verified.value.trim())){notice.textContent='확인한 실제 크몽 주문번호를 입력하세요.';verified.focus();return;}
+     if(['flag','revoke'].includes(action)&&!reason.value.trim()){notice.textContent='확인 결과 또는 취소 지시 및 회수 사유를 입력하세요.';reason.focus();return;}
+     if(action==='revoke'&&!confirm('운영자의 취소 지시를 받았으며, 이 신청으로 부여한 이용기간과 추천 혜택을 회수하시겠습니까?'))return;
+     b.disabled=true;
+     try{const r=await fetch('/api/membership/admin/'+item.id,{method:'POST',headers:{'Content-Type':'application/json','X-Membership-CSRF':csrf},body:JSON.stringify({action,verifiedOrderNumber:verified?.value||'',reason:reason.value})});const d=await r.json();if(!r.ok)throw Error(d.error);notice.textContent=d.accessPreserved?'메모를 저장했습니다. 이용권은 유지됩니다.':d.referralGranted?'구매 확인을 기록하고 추천인과 가입자에게 1개월씩 적용했습니다.':'처리했습니다.';await load();}catch(e){notice.textContent=e.message;b.disabled=false;}
+    };card.append(b);
+   }main.append(card);
+  }if(!items.length)notice.textContent='접수된 신청이 없습니다.';
+ }
+ document.querySelector('#download').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({exportedAt:new Date().toISOString(),requests:items},null,2)],{type:'application/json'}));a.href=u;a.download='membership-requests.json';a.click();URL.revokeObjectURL(u);};
+ try{await load();}catch(e){notice.textContent=e.message;}
 })();
 </script></html>
