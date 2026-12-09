@@ -51,7 +51,7 @@
       count.textContent = '추천 혜택 ' + member.referralCount + ' / 6명';
       if (me.user.is_admin) area.querySelector('.wx-admin-link').hidden = false;
       const history = area.querySelector('.wx-request-history');
-      const labels = {pending:'확인 중',approved:'적용 완료',rejected:'확인 보류'};
+      const labels = {pending:'확인 중',provisional:'이용 중 (구매 확인 전)',approved:'구매 확인 완료',rejected:'확인 보류',revoked:'이용권 회수'};
       history.textContent = member.requests.slice(0,3).map(r => (r.kind === 'purchase' ? '이용권 등록' : 'SNS 공유') + ' · ' + labels[r.status]).join(' / ');
     } catch (error) { say(error.message || '가입 정보를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.'); }
   })();
@@ -102,7 +102,7 @@
     }
     form.querySelector('button[type=submit]').textContent = form.dataset.kind === 'purchase' ? '등록 신청 보내기' : 'SNS 확인 신청 보내기';
     const guide = document.createElement('small');
-    guide.textContent = '신청하면 관리자에게 알림 메일이 자동으로 전송됩니다.';
+    guide.textContent = form.dataset.kind === 'purchase' ? '신청 즉시 1년 이용권이 적용됩니다. 구매내역은 이후 확인하며, 구매가 확인되지 않거나 취소된 경우 이용권이 회수될 수 있습니다.' : 'SNS 게시글 확인 후 혜택이 적용됩니다.';
     form.append(guide);
     form.addEventListener('submit', async event => {
       event.preventDefault();
@@ -116,15 +116,15 @@
         const response=await fetch('/api/membership/requests',{method:'POST',headers:{'Content-Type':'application/json','X-Membership-CSRF':member.csrf},body:JSON.stringify(body)});
         const result=await response.json();
         if (!response.ok) throw new Error(result.error);
-        if (result.status === 'approved') {
-          say('이미 적용된 신청입니다.');
-          return;
-        }
-        say(result.emailSent
-          ? '등록 신청을 접수했고 관리자에게 알림 메일을 보냈습니다.'
-          : '등록 신청을 접수했습니다. 알림 메일은 자동 재시도 중이며 다시 신청하지 않아도 됩니다.');
         const history = area.querySelector('.wx-request-history');
-        history.textContent = (body.kind === 'purchase' ? '이용권 등록' : 'SNS 공유') + ' · 확인 중';
+        if (body.kind === 'purchase') {
+          if (result.accessActive) {
+            const until=result.accessUntil ? new Date(result.accessUntil).toLocaleDateString('ko-KR') : '';
+            say((result.duplicate ? '이미 등록된 이용권입니다. ' : '1년 이용권이 바로 적용됐습니다. ') + (until ? '이용기한 ' + until + '. ' : '') + '구매내역은 이후 확인합니다.');
+            history.textContent='이용권 등록 · ' + (result.status==='approved'?'구매 확인 완료':'이용 중 (구매 확인 전)');
+            const refresh=document.createElement('a');refresh.href=location.pathname;refresh.textContent='문제 풀기';status.append(document.createTextNode(' '),refresh);
+          } else say('종료되거나 보류된 신청입니다. 관리자에게 문의해 주세요.');
+        } else {say('SNS 확인 신청을 접수했습니다.');history.textContent='SNS 공유 · 확인 중';}
       } catch (error) {
         say(error.message || '연결이 끊겼습니다. 다시 시도해 주세요.');
       } finally {button.disabled=false;}
