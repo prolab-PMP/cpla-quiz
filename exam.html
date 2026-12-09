@@ -47,7 +47,7 @@
 #empty p{max-width:42ch;margin:0 auto 18px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
 .empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .empty-actions a{white-space:nowrap}</style><link rel="stylesheet" href="css/study-dock.css?v=1">
-<script defer src="js/study-dock.js?v=1"></script>
+<script defer src="js/study-dock.js?v=20261209-practice2"></script>
 <style>
 #q-explanation .answer-sections{display:grid;gap:.85rem}
 #q-explanation .answer-sections section>strong,#q-explanation .answer-option-reasons strong{display:block;margin:0 0 .22rem;font-size:.94rem}
@@ -115,10 +115,20 @@ function arrangeAnswerNotes(container, problem, attempt) {
   choices.replaceWith(focus);
 }
 </script>
+
+<style id="practice-flow-layout">
+body .exam-main .answer-tools{position:sticky;bottom:0;z-index:8;background:var(--panel,#fff);border-top:1px solid var(--border,#dbe2e8);padding:10px 0 max(10px,env(safe-area-inset-bottom));margin-top:12px}
+body .exam-main .answer-tools .exam-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:visible;padding:0;border:0}
+body .exam-main .answer-tools .exam-actions .btn{order:initial;min-width:0;width:100%;min-height:44px;padding:10px 5px;margin:0;font-size:14px;white-space:nowrap}
+body .exam-main .answer-tools #btn-prev{order:0;grid-column:1}body .exam-main .answer-tools #btn-grade{order:1;grid-column:2}body .exam-main .answer-tools #btn-next{order:2;grid-column:3}
+body .exam-main .answer-tools #answer-status{display:block;font-size:13px;line-height:1.4;color:var(--muted,#607080);margin:0 0 7px}
+.exam-batch-actions{display:flex;justify-content:flex-end;margin-top:10px}.exam-batch-actions .btn{min-height:44px}
+@media(max-width:700px){body .exam-main .answer-tools{margin-inline:-13px;padding-inline:13px;box-shadow:0 -6px 15px -13px #2e4247}}
+</style>
 </head>
 <body>
 <script src="data/problems.js"></script>
-<script src="js/common.js?v=study3"></script>
+<script src="js/common.js?v=20261209-practice2"></script>
 <script src="study-tools.js?v=empty1"></script>
 <script>CPLA.renderHeader('');</script>
 
@@ -206,7 +216,7 @@ function arrangeAnswerNotes(container, problem, attempt) {
  <div class="answer-tools"><span id="answer-status" role="status" aria-live="polite"></span>
  <div class="exam-actions"><button class="btn" id="btn-prev">← 이전</button>
  <button class="btn primary" id="btn-grade">정답 확인</button>
- <button class="btn" id="btn-next">건너뛰기</button></div></div>
+ <button class="btn" id="btn-next">다음 문제 →</button></div></div>
 
  <div style="margin-top:22px">
  <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px">핵심 키워드</div>
@@ -266,6 +276,8 @@ function arrangeAnswerNotes(container, problem, attempt) {
  title, url: location.pathname + location.search,
  ids: list.map(p=>p.key),
  total: list.length, answered,
+ currentKey:list[idx]?.key,
+ pendingAnswers:Object.fromEntries(list.filter(p=>!s.attempts[p.key]&&hasSavedAnswer(s.pending?.[p.key])).map(p=>[p.key,s.pending[p.key]])),
  savedAt: Date.now()
  });
  } catch(e){}
@@ -317,49 +329,40 @@ function arrangeAnswerNotes(container, problem, attempt) {
  // Start after the question view and index are initialized.
  }
 
+ function hasSavedAnswer(value){return typeof value==='number'?value>=1&&value<=5:typeof value==='string'&&value.trim().length>0;}
+ function saveCurrentDraft(){
+   const p=list[idx];if(!p)return;
+   if(isExam){persistExam();return;}
+   const state=CPLA.loadState();const input=document.getElementById('short-input');
+   const answer=input?input.value:window.__currentSel;
+   if(!state.attempts[p.key]&&hasSavedAnswer(answer)){state.pending||={};state.pending[p.key]=answer;CPLA.saveState(state);}
+   saveResumeSnapshot();
+ }
  // 비(非) exam 모드용: "전체 채점" 버튼 처리
  if (!isExam) {
  const gradeAllBtn = document.getElementById('btn-grade-all');
  if (gradeAllBtn) gradeAllBtn.onclick = () => {
- const state = CPLA.loadState();
- state.pending = state.pending || {};
- state.attempts = state.attempts || {};
- // pending(보기만 선택)도 응답으로 간주 — 미응답에서 제외
- const unanswered = list.filter(p => !state.attempts[p.key] && !state.pending[p.key]).length;
- const msg = unanswered > 0
- ? `채점하시겠습니까?\n\n답변하지 않은 문제는 오답 처리됩니다.\n미응답 ${unanswered}문제 / 전체 ${list.length}문제`
- : `전체 ${list.length}문제를 일괄 채점하시겠습니까?`;
- if (!confirm(msg)) return;
- // 모든 문제 채점 — race 회피 위해 state 객체 직접 조작 후 한 번만 saveState
- let correct = 0, wrong = 0;
- const ts = Date.now();
- const newAttempts = [];
- for (const p of list) {
- const a = state.attempts[p.key];
- if (a) {
- if (a.correct) correct++; else wrong++;
- } else {
- const sel = state.pending[p.key] || 0;
- const ok = __ansOk(p, sel);
- state.attempts[p.key] = { answer: sel, correct: ok, ts };
- delete state.pending[p.key];
- newAttempts.push({ key: p.key, answer: sel, correct: ok, ts });
- if (ok) correct++; else wrong++;
+ const state=CPLA.loadState();state.pending||={};state.attempts||={};
+ const unanswered=list.filter(p=>!state.attempts[p.key]&&!hasSavedAnswer(state.pending[p.key])).length;
+ const answered=list.length-unanswered;
+ if(!answered){CPLA.toast('아직 선택한 답이 없습니다. 답을 선택한 뒤 채점해 주세요.');return;}
+ if(!confirm(`선택한 ${answered}문제를 한 번에 채점할까요?\n미응답 ${unanswered}문제는 미채점 상태로 남습니다.`))return;
+ let correct=0,wrong=0;const ts=Date.now(),newAttempts=[];
+ for(const p of list){
+   const old=state.attempts[p.key];
+   if(old){if(old.correct)correct++;else wrong++;continue;}
+   const answer=state.pending[p.key];if(!hasSavedAnswer(answer))continue;
+   const short=typeof CPLA.isShort==='function'&&CPLA.isShort(p);
+   const ok=short?CPLA.judgeShort(answer,p.shortAnswer):__ansOk(p,answer);
+   const attempt={answer:short?0:answer,correct:ok,ts};if(short)attempt.text=String(answer).slice(0,200);
+   state.attempts[p.key]=attempt;delete state.pending[p.key];newAttempts.push({key:p.key,...attempt});
+   if(ok)correct++;else wrong++;
  }
- }
- CPLA.saveState(state);
- // 서버 sync (best effort, 비차단)
- if (window.__ACCESS__?.user) newAttempts.forEach(att => {
- fetch('/api/state/attempt', {
- method: 'POST',
- headers: { 'Content-Type': 'application/json' },
- credentials: 'same-origin',
- body: JSON.stringify(att)
- }).catch(()=>{});
- });
- const pct = Math.round(correct/list.length*1000)/10;
- alert(` 전체 채점 완료\n\n정답: ${correct}/${list.length}\n오답: ${wrong}\n정답률: ${pct}%`);
- render(); renderGrid();
+ CPLA.saveState(state);saveResumeSnapshot();
+ if(window.__ACCESS__?.user)newAttempts.forEach(att=>fetch('/api/state/attempt',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(att)}).catch(()=>{}));
+ const pct=Math.round(correct/Math.max(1,correct+wrong)*1000)/10;
+ alert(`전체 채점 완료\n정답: ${correct}/${correct+wrong}\n오답: ${wrong}\n미응답: ${unanswered}\n정답률: ${pct}%`);
+ render();renderGrid();
  };
  // 종료 링크는 현재 필터 유지한 채 exam 파라미터만 제거
  const exitParams = new URLSearchParams(location.search);
@@ -544,6 +547,9 @@ function arrangeAnswerNotes(container, problem, attempt) {
  if(targetKey){
  const i = list.findIndex(p =>p.key === targetKey);
  if(i >= 0) idx = i;
+ }else{
+ const resume=CPLA.loadResume();
+ if(resume?.url===location.pathname+location.search&&resume.currentKey){const restored=list.findIndex(p=>p.key===resume.currentKey);if(restored>=0)idx=restored;}
  }
 
  function renderGrid(){
@@ -560,6 +566,7 @@ function arrangeAnswerNotes(container, problem, attempt) {
  if(examPick) cls += ' answered'; // 시험 모드에선 정·오답 숨김
  }else if(a){
  cls += a.correct ? ' correct' : ' wrong';
+ }else if(hasSavedAnswer(state.pending?.[p.key])){cls += ' answered';
  }
  if(bk) cls += ' bookmarked';
  if(img) cls += ' has-img';
@@ -570,7 +577,7 @@ function arrangeAnswerNotes(container, problem, attempt) {
  return `<button class="${cls.trim()}" data-i="${i}" title="${p.year}·${p.subject}·${p.num}번${tipExtra}" aria-label="${i+1}번 문제로 이동${tipExtra}">${i+1}</button>`;
  }).join('');
  grid.querySelectorAll('button').forEach(b => {
- b.onclick = () => { idx = parseInt(b.dataset.i); window.__currentSel=null; render(); renderGrid(); };
+ b.onclick = () => { saveCurrentDraft(); idx = parseInt(b.dataset.i); window.__currentSel=null; saveResumeSnapshot(); render(); renderGrid(); };
  });
 
  // progress & accuracy
@@ -664,7 +671,7 @@ function arrangeAnswerNotes(container, problem, attempt) {
  const ps = CPLA.loadState();
  ps.pending = ps.pending || {};
  ps.pending[p.key] = i+1;
- CPLA.saveState(ps);
+ CPLA.saveState(ps);saveResumeSnapshot();
  render(); renderGrid();
  }
  if (restoreFocus) qc.querySelector('[data-answer="'+(i+1)+'"]')?.focus({preventScroll:true});
@@ -679,7 +686,7 @@ function arrangeAnswerNotes(container, problem, attempt) {
  const last = idx === list.length - 1;
  gradeButton.hidden = isExam;
  gradeButton.disabled = !graded && !picked;
- gradeButton.classList.toggle('primary',!graded);
+ gradeButton.classList.remove('primary');
  gradeButton.textContent = graded ? '다시 풀기' : '정답 확인';
  gradeButton.onclick = () => {
    if (isExam) return;
@@ -701,14 +708,15 @@ function arrangeAnswerNotes(container, problem, attempt) {
  status.dataset.result = graded ? (attempt.correct ? 'ok' : 'wrong') : '';
  status.textContent = graded
    ? (attempt.correct ? '정답이에요' : '오답이에요') + ' · 정답 ' + __ansText(p, true)
-   : picked ? CPLA.circleNum(picked-1) + (examHideAnswer ? '번 저장됨 · 제출 전 변경 가능' : '번 선택 · 정답을 확인하세요')
+   : picked ? CPLA.circleNum(picked-1) + (examHideAnswer ? '번 저장됨 · 제출 전 변경 가능' : '번 선택 저장됨 · 다음 문제로 이동하거나 정답을 확인하세요')
    : examHideAnswer ? '보기를 선택하면 답안이 저장돼요.' : '보기를 선택한 뒤 정답을 확인하세요.';
- nextButton.classList.toggle('primary',isExam || graded);
- nextButton.hidden = !isExam && !graded && last;
- nextButton.textContent = last ? (examHideAnswer ? '최종 제출' : '풀이 현황') : (graded || isExam ? '다음 문제 →' : '건너뛰기');
+ nextButton.classList.add('primary');
+ nextButton.hidden = false;
+ nextButton.textContent = last ? (isExam ? (examHideAnswer ? '최종 제출' : '처음 문제') : '전체 채점') : '다음 문제 →';
  nextButton.onclick = () => {
-   if (last && examHideAnswer) { finalSubmit(false); return; }
-   if (last) { document.querySelector('.exam-sidebar').scrollIntoView({block:'center'}); document.getElementById('filter-title').focus({preventScroll:true}); return; }
+   saveCurrentDraft();
+   if (last && isExam) { if(examHideAnswer)finalSubmit(false);else{idx=0;window.__currentSel=null;render();renderGrid();} return; }
+   if (last) { document.getElementById('btn-grade-all').click(); return; }
    idx++; window.__currentSel=null; saveResumeSnapshot(); render(); renderGrid();
  };
 
@@ -766,7 +774,7 @@ function arrangeAnswerNotes(container, problem, attempt) {
  const s = CPLA.loadState();
  for(let i=0;i<list.length;i++){
  const j = (idx+1+i) % list.length;
- if(!s.attempts[list[j].key]){ idx = j; window.__currentSel=null; render(); renderGrid(); return; }
+ if(!s.attempts[list[j].key]&&!hasSavedAnswer(s.pending?.[list[j].key])){ idx = j; window.__currentSel=null; render(); renderGrid(); return; }
  }
  alert('모든 문제를 풀었습니다! ');
  };

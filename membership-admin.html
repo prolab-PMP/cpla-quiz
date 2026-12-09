@@ -16,6 +16,7 @@
    const kmong=item.kind==='purchase'&&item.details.platform==='kmong';
    const lines=['신청번호 '+item.id,item.email,'신청 '+new Date(item.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})];
    if(item.kind==='purchase'){
+    if(!kmong && item.details.naverIdentifier)lines.push('네이버 신청정보 '+item.details.naverIdentifier+' ('+({phone_last4:'전화번호 뒷자리',id:'아이디',order:'주문번호'}[item.details.naverIdentifierType]||'구매정보')+')');
     lines.push('구매처 '+(kmong?'크몽':'네이버'),'크몽 아이디 '+(item.details.kmongId||'해당 없음'),'주문번호 '+(item.details.verifiedOrderNumber||item.details.orderNumber||'미입력'));
     lines.push('자동 등록 '+(item.provisioned_at?new Date(item.provisioned_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'미적용'),'현재 이용기한 '+(item.premium_until?new Date(item.premium_until).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):item.is_premium?'무기한':'없음'));
     if(item.details.verificationNote)lines.push('확인 메모 '+item.details.verificationNote);
@@ -25,7 +26,7 @@
    if(item.kind==='sns'){const a=document.createElement('a');a.href=item.details.snsUrl;a.textContent='SNS 게시글 확인';a.target='_blank';a.rel='noopener noreferrer';card.append(a);}
    if(['revoked','rejected','duplicate'].includes(item.status)){main.append(card);continue;}
    let verified;
-   if(kmong&&item.status!=='approved'){
+   if(item.kind==='purchase'&&item.status!=='approved'){
     const label=document.createElement('label');label.textContent='구매내역에서 확인한 실제 주문번호';verified=document.createElement('input');verified.maxLength=80;verified.value=item.details.orderNumber||'';label.append(verified);card.append(label);
    }
    const label=document.createElement('label');label.textContent='확인 결과 또는 취소 지시 및 회수 사유';const reason=document.createElement('textarea');reason.rows=2;reason.maxLength=2000;label.append(reason);card.append(label);
@@ -36,7 +37,7 @@
    for(const [action,text]of actions){
     const b=document.createElement('button');b.textContent=text;if(action==='revoke')b.className='danger';
     b.onclick=async()=>{
-     if(action==='approve'&&kmong&&!/^[a-zA-Z0-9-]{6,80}$/.test(verified.value.trim())){notice.textContent='확인한 실제 크몽 주문번호를 입력하세요.';verified.focus();return;}
+     if(action==='approve'&&item.kind==='purchase'&&!/^[a-zA-Z0-9-]{6,80}$/.test(verified.value.trim())){notice.textContent='구매내역에서 확인한 실제 주문번호를 입력하세요.';verified.focus();return;}
      if(['flag','revoke'].includes(action)&&!reason.value.trim()){notice.textContent='확인 결과 또는 취소 지시 및 회수 사유를 입력하세요.';reason.focus();return;}
      if(action==='revoke'&&!confirm('운영자의 취소 지시를 받았으며, 이 신청으로 부여한 이용기간과 추천 혜택을 회수하시겠습니까?'))return;
      b.disabled=true;

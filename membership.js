@@ -120,8 +120,14 @@ module.exports = function membership(app, options) {
           reference = 'KMONG-' + (details.orderNumber ? 'ORDER:' + details.orderNumber.toUpperCase() : 'ID:' + details.kmongId.toLowerCase());
         } else {
           details.kmongId = '';
-          if (!validOrder.test(details.orderNumber)) return res.status(400).json({ error: '구매처의 주문번호를 입력해 주세요.' });
-          reference = details.orderNumber.toUpperCase();
+          const identifier=String(req.body.naverIdentifier ?? req.body.orderNumber ?? '').trim();
+          if(identifier.length<2 || identifier.length>80 || /[\s\x00-\x1f\x7f]/.test(identifier)) return res.status(400).json({error:'전화번호 뒷자리 4자리, 네이버 아이디 또는 주문번호를 입력해 주세요.'});
+          if(/^01[016789]-?\d{3,4}-?\d{4}$/.test(identifier)) return res.status(400).json({error:'전화번호는 뒷자리 4자리만 입력해 주세요.'});
+          details.naverIdentifier=identifier;
+          details.naverIdentifierType=/^\d{4}$/.test(identifier)?'phone_last4':/^\d{6,80}$/.test(identifier)?'order':'id';
+          details.orderNumber=details.naverIdentifierType==='order'?identifier:'';
+          reference=details.naverIdentifierType==='order'?identifier.toUpperCase():
+            'NAVER-'+(details.naverIdentifierType==='phone_last4'?'PHONE:':'ID:')+identifier.toLowerCase();
         }
         details.referrerEmail = String(req.user.referrer_email || req.body.referrerEmail || '').trim().toLowerCase();
         if (details.referrerEmail === req.user.email) return res.status(400).json({ error: '추천인은 다른 회원의 이메일을 입력해 주세요.' });
@@ -213,6 +219,13 @@ module.exports = function membership(app, options) {
             paymentReference = 'KMONG:' + verifiedOrder;
             request.details.verifiedOrderNumber = verifiedOrder;
             await connection.query('UPDATE wx_membership_requests SET details=$2 WHERE id=$1', [request.id, request.details]);
+          }
+          if(request.details.platform==='naver') {
+            const verifiedOrder=String(req.body.verifiedOrderNumber || request.details.orderNumber || '').replace(/\s/g,'').toUpperCase();
+            if(!/^[A-Z0-9-]{6,80}$/.test(verifiedOrder)) throw new Error('네이버 구매내역에서 확인한 실제 주문번호를 입력해 주세요.');
+            paymentReference=verifiedOrder; // Keep compatibility with previously registered Naver orders.
+            request.details.verifiedOrderNumber=verifiedOrder;
+            await connection.query('UPDATE wx_membership_requests SET details=$2 WHERE id=$1',[request.id,request.details]);
           }
           const paidBefore = await connection.query('SELECT 1 FROM wx_membership_payments WHERE user_id=$1 LIMIT 1', [user.id]);
           const payment = await connection.query(`INSERT INTO wx_membership_payments(order_number,user_id,request_id)
