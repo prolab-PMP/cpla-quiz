@@ -2,10 +2,14 @@
 (function(){
  // ---- 테마 (다크모드) — body 그리기 전에 적용 ----
  const THEME_KEY = "cpla_theme";
- try {
- const t = localStorage.getItem(THEME_KEY);
- if (t === 'dark') document.documentElement.setAttribute('data-theme','dark');
- } catch(e){}
+ // Light is the default; only a choice made with the current toggle enables dark mode.
+ const THEME_CHOICE_KEY = THEME_KEY + ':choice-v2';
+ let preferredTheme = 'light';
+ try { preferredTheme = localStorage.getItem(THEME_CHOICE_KEY) === 'dark' ? 'dark' : 'light'; } catch(e){}
+ if (preferredTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+ else document.documentElement.removeAttribute('data-theme');
+ document.documentElement.style.colorScheme = preferredTheme;
+ try { localStorage.setItem(THEME_KEY, preferredTheme); } catch(e){}
 
  // ---- 서비스 워커 등록 (PWA 오프라인 지원) ----
  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
@@ -320,7 +324,8 @@
  const next = cur === 'dark' ? 'light' : 'dark';
  if (next === 'dark') document.documentElement.setAttribute('data-theme','dark');
  else document.documentElement.removeAttribute('data-theme');
- try { localStorage.setItem(THEME_KEY, next); } catch(e){}
+ document.documentElement.style.colorScheme = next;
+ try { localStorage.setItem(THEME_CHOICE_KEY, next); localStorage.setItem(THEME_KEY, next); } catch(e){}
  const btn = document.getElementById('cpla-theme-btn');
  if (btn) btn.textContent = next === 'dark' ? '' : '';
  }
