@@ -6,15 +6,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="/way-pass.css?v=1214b">
+<script defer src="/way-pass.js?v=1214b"></script>
 </head>
 <body>
 <script src="data/problems.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=1214b"></script>
 <script>CPLA.renderHeader('');</script>
 <main class="container" style="max-width:440px">
  <div class="card" style="margin-top:40px;padding:32px 28px">
  <h1 style="font-size:22px;margin:0 0 8px">회원가입</h1>
- <p class="desc" style="margin:0 0 24px">무료로 가입하고 기출문제 풀이를 시작하세요. 최근 1개년 기출문제와 해설을 무료로 이용하고, 가입하면 풀이 기록을 계정에 저장합니다.</p>
+ <p class="desc" style="margin:0 0 18px">구매 아이디 없이 가입하면 7일간 프리미엄을 체험할 수 있어요.</p>
  <form id="signup-form">
  <div style="margin-bottom:14px">
  <label style="font-weight:600;font-size:13px;display:block;margin-bottom:4px">이메일 (아이디)</label>
@@ -28,6 +30,12 @@
  <label style="font-weight:600;font-size:13px;display:block;margin-bottom:4px">비밀번호 확인</label>
  <input type="password" name="password2" required minlength="4" class="search" style="width:100%" placeholder="위에 입력한 비밀번호 한 번 더">
  </div>
+ <section class="wx-buyer"><fieldset class="wx-platform"><legend>구매처 <small>선택 사항</small></legend><div class="wx-choice-row">
+<label class="wx-choice"><input type="radio" name="platform" value="naver" checked>네이버</label>
+<label class="wx-choice"><input type="radio" name="platform" value="kmong">크몽</label>
+</div></fieldset><label for="wx-id"><span id="wx-identity">네이버 구매 아이디</span> <small>선택</small></label>
+ <input class="search" type="text" id="wx-id" name="buyerId" minlength="2" maxlength="80" autocomplete="off" autocapitalize="none" aria-describedby="wx-later" placeholder="구매 아이디">
+ <small id="wx-later">기억 안 나면 나중에 등록 가능해요.<br>구매 정보는 등록 후 확인하며, 구매가 확인되지 않으면 이용권이 회수될 수 있어요.</small></section>
  <div style="margin-bottom:18px">
  <label style="font-weight:600;font-size:13px;display:block;margin-bottom:4px">추천인 이메일 <small style="color:var(--muted);font-weight:400">(선택)</small></label>
  <input type="email" name="referrer_email" class="search" style="width:100%" placeholder="추천한 분 이메일">
@@ -58,20 +66,23 @@
  return;
  }
  try {
+ const buyer=f.elements.buyerId.value.trim();
+ if (buyer && (buyer.length<2 || (f.elements.platform.value==='naver' && (/\s/.test(buyer)||/^01[016789]-?\d{3,4}-?\d{4}$/.test(buyer))))) {
+   f.elements.buyerId.setCustomValidity('구매 아이디나 주문번호를 확인해 주세요.');f.elements.buyerId.reportValidity();return;
+ }
+ const submit=f.querySelector('button[type=submit]');
+ if(submit.disabled)return;
+ submit.disabled=true;
  const r = await fetch('/api/signup', {
  method:'POST', headers:{'Content-Type':'application/json'},
  credentials: 'same-origin',
  body: JSON.stringify({ email: f.email.value, password: f.password.value, referrer_email: (f.referrer_email && f.referrer_email.value) || '' })
  });
  const j = await r.json();
- if (!r.ok) { err.textContent = j.error || '가입 실패'; err.style.display = 'block'; return; }
- // 서버가 세션 쿠키를 설정했는지 확인 (자동 로그인)
- const check = await fetch('/api/me', { credentials:'same-origin' }).then(r =>r.json()).catch(()=>({user:null}));
- if (check.user) {
- alert(' 가입 완료! 바로 로그인되었습니다.');
- }
- location.href = 'index.html';
- } catch (ex) { err.textContent = '네트워크 오류'; err.style.display = 'block'; }
+ if (!r.ok) { submit.disabled=false; err.textContent = j.error || '가입 실패'; err.style.display = 'block'; return; }
+ if (buyer && !await window.WayPass.joinBuyer(f)) return;
+  location.href = 'index.html';
+ } catch (ex) { f.querySelector('button[type=submit]').disabled=false; err.textContent = '연결이 끊겼습니다. 가입 여부를 확인해 주세요.'; err.style.display = 'block'; }
 };
 </script>
 <script>CPLA.renderFooter();</script>

@@ -125,10 +125,12 @@ body .exam-main .answer-tools #answer-status{display:block;font-size:13px;line-h
 .exam-batch-actions{display:flex;justify-content:flex-end;margin-top:10px}.exam-batch-actions .btn{min-height:44px}
 @media(max-width:700px){body .exam-main .answer-tools{margin-inline:-13px;padding-inline:13px;box-shadow:0 -6px 15px -13px #2e4247}}
 </style>
+<link rel="stylesheet" href="/way-pass.css?v=1214b">
+<script defer src="/way-pass.js?v=1214b"></script>
 </head>
 <body>
 <script src="data/problems.js"></script>
-<script src="js/common.js?v=20261209-practice2"></script>
+<script src="js/common.js?v=1214b"></script>
 <script src="study-tools.js?v=empty1"></script>
 <script>CPLA.renderHeader('');</script>
 
@@ -238,6 +240,29 @@ body .exam-main .answer-tools #answer-status{display:block;font-size:13px;line-h
    history.replaceState(null, '', location.pathname + '?' + params);
  }
  const list = mock ? WayStudy.selectMock(available, params.get('set'), params.get('elective') || '경영학') : available;
+ // Empty private filters must never unlock more items. Only use the
+ // limited, server-selected list, and identify any substituted question.
+ const accessible = CPLA.getProblems();
+ const queryKey = new URLSearchParams(location.search).get('q');
+ const noExactQuestion = queryKey && !list.some(p=>p.key===queryKey);
+ const previewMode=accessible.some(p=>p.preview);
+ const sampleMessage = text=>{
+   const notice=document.createElement('p');
+   notice.className='wx-sample-note';notice.textContent=text;
+   document.getElementById('exam-root').before(notice);
+ };
+ let alternateSample=false;
+ if (previewMode && !onlyWrong && !onlyBookmark && (!list.length || noExactQuestion)) {
+   if (!list.length) {
+     const sameSubject=accessible.filter(p=>p.subject===subject && !p.reference);
+     const related=accessible.filter(p=>!p.reference && (!p.level || !new URLSearchParams(location.search).get('level') || p.level===new URLSearchParams(location.search).get('level')));
+     list.push(...(sameSubject.length?sameSubject:related.length?related:accessible).slice(0,3));
+   }
+   alternateSample=true;
+   sampleMessage('선택한 문제는 이용권에 포함돼요. 지금은 '+list[0].subject+' 공개 샘플을 풀어보세요.');
+ } else if(previewMode && list.some(p=>p.preview) && !onlyWrong && !onlyBookmark) {
+   sampleMessage('공개 샘플을 풀고 있어요. 가입하면 7일간 전체 기출을 풀 수 있어요.');
+ }
  const root = document.getElementById('exam-root');
  if (!list.length) {
    await WayStudy.showEmptyExam(CPLA, filters, params);
@@ -538,7 +563,7 @@ body .exam-main .answer-tools #answer-status{display:block;font-size:13px;line-h
  else if(mode==='form') title = `${subject||''} · ${new URLSearchParams(location.search).get('form')||(year?year+'년':'')}`;
  if(onlyWrong) title = "오답노트";
  if(onlyBookmark) title = " 북마크";
- document.getElementById('filter-title').textContent = title;
+ document.getElementById('filter-title').textContent = alternateSample ? '공개 샘플' : title;
  document.getElementById('filter-sub').textContent = `총 ${list.length}문제`;
 
  let idx = 0;

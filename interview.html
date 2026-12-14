@@ -33,22 +33,24 @@
 </style>
 <link rel="stylesheet" href="css/study-dock.css?v=1">
 <script defer src="js/study-dock.js?v=1"></script>
+<link rel="stylesheet" href="/way-pass.css?v=1214b">
+<script defer src="/way-pass.js?v=1214b"></script>
 </head>
 <body>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=1214b"></script>
 <script>CPLA.renderHeader('interview');</script>
 <main class="container">
  <div class="hero" style="padding:30px 32px">
   <h1 style="font-size:26px">3차 면접 기출질문</h1>
   <p>공인노무사 3차 면접에서 실제로 나온 질문을 연도·유형별로 정리하고, 질문마다 추천 답변 방향을 붙였습니다.</p>
-  <div class="badges"><span id="iv-count">기출질문</span><span id="iv-free">최근 1개년 무료 공개</span></div>
+  <div class="badges"><span id="iv-count">기출질문</span><span id="iv-free">무료 샘플</span></div>
  </div>
  <div class="iv-tabs" id="iv-tabs"></div>
  <div id="iv-list"></div>
 </main>
 <script>
 (function(){
-const STORE = 'https://smartstore.naver.com/sub-note/products/13500101192';
+const STORE = 'https://smartstore.naver.com/sub-note/products/13939535108';
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FILL = '노무사로서 해당 제도의 취지와 문제점에 대해 본인의 의견을 말씀해 보세요';
 const FILL2 = '제도의 취지와 법적 근거를 먼저 설명하고 실무상 쟁점과 개선 방향을 균형 있게 제시한다. 노무사로서의 역할과 소신으로 마무리한다.';
@@ -60,7 +62,7 @@ function render(){
   const keys = Object.keys(byY).sort((a,b)=> (parseInt(b)||0)-(parseInt(a)||0));
   let html = '';
   if (!D.full) html += `<div class="iv-cta">무료 이용 중: ${D.latestYear}년 질문은 전체 공개, 그 외 연도 질문과 추천 답변은 <b>Premium 회원</b> 전용입니다.
-    ${D.user?'':'<a class="ghost" href="login.html">로그인</a>'}<a href="${STORE}" target="_blank" rel="noopener">Premium 회원권 보기</a></div>`;
+    ${D.user?'':'<a class="ghost" href="login.html">로그인</a>'}<a href="${STORE}" target="_blank" rel="noopener">1년 이용권 구매하기</a></div>`;
   for (const k of keys){
     html += `<h3 class="iv-year">${esc(k)}${/^\d+$/.test(k)?'년':''} <span class="chip">${byY[k].length}문항</span></h3>`;
     html += byY[k].map(x=>`<div class="iv-item ${x.locked?'iv-lock':''}"><span class="chip purple">${esc(x.type)}</span><div class="q">${x.locked?FILL:esc(x.q)}${x.locked?'<div class="ans"><b>추천 답변 및 방향</b>'+FILL2+'</div>':(x.a?'<div class="ans"><b>추천 답변 및 방향</b>'+esc(x.a)+'</div>':'')}</div>${(!x.locked && x.src)?'<span class="chip">'+esc(x.src)+'</span>':''}</div>`).join('');

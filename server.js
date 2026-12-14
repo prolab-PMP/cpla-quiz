@@ -126,7 +126,7 @@ if (usePg) {
         `INSERT INTO users (email, password_hash, is_admin, referrer_email,
                             is_premium, premium_until, validity_start)
          VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
-        [email, password_hash, !!is_admin, referrer_email || null, false, null, null]
+        [email, password_hash, !!is_admin, referrer_email || null, true, new Date(now.getTime()+7*86400000), now]
       );
       return r.rows[0];
     },
@@ -234,9 +234,9 @@ if (usePg) {
       const u = {
         id: store.nextId++, email, password_hash,
         is_admin: !!is_admin,
-        is_premium: false,
-        premium_until: null,
-        validity_start: null,
+        is_premium: true,
+        premium_until: new Date(now.getTime()+7*86400000).toISOString(),
+        validity_start: now.toISOString(),
         referrer_email: referrer_email || null,
         admin_note: '',
         created_at: now.toISOString(),
@@ -422,7 +422,7 @@ app.post('/api/signup', async (req, res) => {
     const u = await db.createUser({ email: em, password_hash: hash, is_admin: isAdmin, referrer_email: validRef });
     req.session.userId = u.id;
     sendSignupNotification(em).catch(()=>{});
-    res.json({ ok: true, user: { email: u.email, is_admin: !!u.is_admin, isPremiumActive: false, isTrial: false, trialDaysRemaining: 0 } });
+    res.json({ ok: true, user: { email: u.email, is_admin: !!u.is_admin, isPremiumActive: true, isTrial: !u.is_admin, trialDaysRemaining: u.is_admin ? 0 : 7 } });
   } catch (e) { console.error(e); res.status(500).json({ error: '가입 중 오류가 발생했습니다.' }); }
 });
 
@@ -455,6 +455,7 @@ app.post('/api/logout', (req, res) => {
 });
 
 app.get('/api/me', (req, res) => {
+  res.set('Cache-Control','private, no-store');
   if (!req.user) return res.json({ user: null });
   res.json({ user: { email: req.user.email, is_admin: !!req.user.is_admin, isPremiumActive: req.user.isPremiumActive, isTrial: !!req.user.isTrial, trialDaysRemaining: req.user.trialDaysRemaining || 0, premium_until: req.user.premium_until, validity_start: req.user.validity_start } });
 });
@@ -596,6 +597,56 @@ function loadAllProblems() {
   if (!m) return [];
   try { return JSON.parse(m[1]); } catch (e) { return []; }
 }
+// Use a fixed sample set for every visitor. Changing URL filters cannot unlock
+// arbitrary private questions. Keep the existing public and signed-in sets.
+function withSamples(visible, all) {
+  const known = new Set(visible.map(p=>p.key));
+  const extra = [];
+  function add(p) {
+    if (!p || known.has(p.key)) return;
+    known.add(p.key);
+    const {exp2, ...sample} = p;
+    extra.push({...sample, preview:true});
+  }
+  const byYear = new Map(), bySubject=new Map();
+  for (const p of all) {
+    if (p.reference || !p.question || !p.answer || p.revisionNote) continue;
+    const group = p.year + ':' + (p.level || '');
+    if (!byYear.has(group)) byYear.set(group, []);
+    byYear.get(group).push(p);
+    if (!bySubject.has(p.subject)) bySubject.set(p.subject, []);
+    bySubject.get(p.subject).push(p);
+  }
+  for (const group of byYear.values()) {
+    if (group.some(p=>known.has(p.key))) continue;
+    const chosen=new Set();
+    for (const p of group) {
+      if (chosen.has(p.subject)) continue;
+      add(p);chosen.add(p.subject);
+      if (chosen.size === 2) break;
+    }
+  }
+  // Include representative high-frequency keywords absent in the latest paper.
+  for (const group of bySubject.values()) {
+    const covered = new Set(group.filter(p=>known.has(p.key)).flatMap(p=>p.keywords||[]));
+    const byWord = new Map();
+    for(const p of group) for(const word of (p.keywords||[])) {
+      if(covered.has(word)) continue;
+      if (!byWord.has(word)) byWord.set(word,[]);
+      byWord.get(word).push(p);
+    }
+    let count=0;
+    for(const [word,rows] of [...byWord].sort((a,b)=>b[1].length-a[1].length)){
+      if(covered.has(word)) continue;
+      const pick=rows.reduce((a,b)=>a.year>=b.year?a:b);
+      add(pick);
+      for (const tag of pick.keywords||[]) covered.add(tag);
+      if (++count===4) break;
+    }
+  }
+  return visible.concat(extra);
+}
+
 const ALL_PROBLEMS = loadAllProblems();
 
 function computeFullSubjectKeywords(problems) {
@@ -619,11 +670,11 @@ const YEARS = [...new Set(ALL_PROBLEMS.map(p => Number(p.year)).filter(Number.is
 const LATEST_YEAR = YEARS[0] || null;
 const RECENT_PROBLEMS = ALL_PROBLEMS.filter(p => Number(p.year) === LATEST_YEAR);
 const YEARS_INDEX = YEARS.map(year => ({ year, count: ALL_PROBLEMS.filter(p => Number(p.year) === year).length }));
-const RECENT_KEYWORDS = computeFullSubjectKeywords(RECENT_PROBLEMS);
+const PUBLIC_PROBLEMS = withSamples(RECENT_PROBLEMS, ALL_PROBLEMS);
 const ALL_KEYWORDS = computeFullSubjectKeywords(ALL_PROBLEMS);
 
 function availableProblems(req) {
-  return isFullAccess(req) ? ALL_PROBLEMS : RECENT_PROBLEMS;
+  return isFullAccess(req) ? ALL_PROBLEMS : PUBLIC_PROBLEMS;
 }
 function studyScope(req) {
   return { account: req.user ? String(req.user.id) : 'guest', full: isFullAccess(req), latestYear: LATEST_YEAR };
@@ -632,7 +683,7 @@ app.get('/api/problems', (req, res) => {
   const scope = studyScope(req);
   res.set('Cache-Control', 'private, no-store');
   res.json({ problems: availableProblems(req), allowedKeywords: null, user: accessInfo(req),
-    totalCount: ALL_PROBLEMS.length, fullSubjectKeywords: scope.full ? ALL_KEYWORDS : RECENT_KEYWORDS, scope });
+    totalCount: ALL_PROBLEMS.length, fullSubjectKeywords: ALL_KEYWORDS, scope });
 });
 function progressFrames(problems, attempts, now = Date.now()) {
   const frames = new Map();
@@ -684,14 +735,26 @@ function loadJson(name) {
 }
 const EXAM2 = loadJson('exam2.json');
 const EXAM3 = loadJson('exam3.json');
-function isFullAccess(req) { return !!(req.user && (req.user.is_admin || (req.user.isPremiumActive && !req.user.isTrial))); }
+function firstPerPaper(items) {
+  const first=new Map();
+  for(const item of items) {
+    const key=item.year+':'+(item.field||item.subject||'');
+    if(!first.has(key))first.set(key,item);
+  }
+  return new Set(items.filter(x=>{
+    const y=first.get(x.year+':'+(x.field||x.subject||''));
+    return x===y || (x.qno!=null && x.qno===y.qno && x.session===y.session);
+  }));
+}
+function isFullAccess(req) { return !!(req.user && (req.user.is_admin || (req.user.isPremiumActive))); }
 function accessInfo(req) {
   return req.user ? { email: req.user.email, isPremiumActive: !!req.user.isPremiumActive, is_admin: !!req.user.is_admin } : null;
 }
 app.get('/api/exam2', (req, res) => {
   const full = isFullAccess(req);
   const latestYear = EXAM2.reduce((m, x) => Math.max(m, x.year), 0);
-  const items = EXAM2.map(x => (full || x.year === latestYear) ? x : {
+  const writtenSamples = firstPerPaper(EXAM2);
+  const items = EXAM2.map(x => (full || x.year === latestYear || writtenSamples.has(x)) ? x : {
     year: x.year, round: x.round, subject: x.subject, session: x.session, qno: x.qno, sub: x.sub,
     points: x.points, qpoints: x.qpoints, type: x.type, category: x.category, locked: true,
   });
@@ -755,6 +818,7 @@ for (const dir of STATIC_DIRS) {
   }));
 }
 const ALLOWED_ROOT_FILES = new Set([
+  'way-pass.js', 'way-pass.css',
   'study-tools.js', 'index.html', 'login.html', 'signup.html', 'dashboard.html', 'exam.html',
   'admin.html', 'subjects.html', 'years.html', 'exam2.html', 'interview.html', 'dashboard2.html',
   'manifest.json', 'service-worker.js', 'robots.txt', 'sitemap.xml',

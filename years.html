@@ -43,10 +43,12 @@
 <meta name="apple-mobile-web-app-title" content="공인노무사">
 <link rel="stylesheet" href="css/study-dock.css?v=1">
 <script defer src="js/study-dock.js?v=1"></script>
+<link rel="stylesheet" href="/way-pass.css?v=1214b">
+<script defer src="/way-pass.js?v=1214b"></script>
 </head>
 <body>
 <script src="data/problems.js"></script>
-<script src="js/common.js?v=study3"></script>
+<script src="js/common.js?v=1214b"></script>
 <script>CPLA.renderHeader('years');</script>
 
 <main class="container">
@@ -80,7 +82,7 @@
  <div style="display:flex;justify-content:space-between;align-items:flex-start">
  <div>
  <h3>${y}년 <span class="chip blue" style="margin-left:4px">${titleOf[y]||''}</span></h3>
- <p class="desc">총 ${list.length}문항 · ${list.filter(p=>p.form==='계산형').length}개 계산형</p>
+ <p class="desc">${list.some(p=>p.preview)?'샘플':'총'} ${list.length}문항 · ${list.filter(p=>p.form==='계산형').length}개 계산형</p>
  </div>
  <div class="icon-badge ib-blue"></div>
  </div>

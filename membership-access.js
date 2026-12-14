@@ -9,15 +9,19 @@ module.exports = function access(pool) {
     const u = (await c.query('SELECT * FROM users WHERE id=$1 FOR UPDATE',[userId])).rows[0];
     if (!u) throw Error('회원 정보를 찾을 수 없습니다.');
     const before=state(u);
+    // The annual term starts at registration, even during the seven-day trial.
+    // Keep the untouched trial in before_state in case an order is revoked.
+    const replaceTrial = purpose==='purchase' && before.isPremium && before.start && before.until &&
+      new Date(before.until)-new Date(before.start)<=8*86400000;
     const row=(await c.query(`UPDATE users SET premium_until=CASE
       WHEN is_premium=TRUE AND premium_until IS NULL THEN NULL
-      ELSE GREATEST(COALESCE(premium_until,NOW()),NOW()) + ($2::text || ' months')::interval END,
+      ELSE (CASE WHEN $3::boolean THEN NOW() ELSE GREATEST(COALESCE(premium_until,NOW()),NOW()) END) + ($2::text || ' months')::interval END,
       is_premium=TRUE,validity_start=NULL WHERE id=$1 RETURNING *,
-      EXTRACT(EPOCH FROM NOW())*1000 AS grant_now_ms`,[userId,months])).rows[0];
+      EXTRACT(EPOCH FROM NOW())*1000 AS grant_now_ms`,[userId,months,replaceTrial])).rows[0];
     const after=state(row);
     // An expired subscription starts from today; revocation removes only the
     // added subscription, restoring an existing unexpired subscription exactly.
-    const delta=after.until ? new Date(after.until).getTime()-Math.max(before.until ? new Date(before.until).getTime() : 0,Number(row.grant_now_ms)) : 0;
+    const delta=after.until ? new Date(after.until).getTime()-Math.max(!replaceTrial && before.until ? new Date(before.until).getTime() : 0,Number(row.grant_now_ms)) : 0;
     await c.query(`INSERT INTO wx_membership_grants(id,request_id,user_id,purpose,before_state,after_state,delta_ms)
       VALUES ($1,$2,$3,$4,$5,$6,$7)`,[require('crypto').randomUUID(),requestId,userId,purpose,before,after,Math.max(0,delta)]);
     await c.query(`INSERT INTO wx_membership_entitlement_state(user_id,state) VALUES ($1,$2)

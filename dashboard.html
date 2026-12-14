@@ -73,10 +73,12 @@ html:not([data-theme="dark"]) .site-header .nav a.active{box-shadow:inset 0 -2px
 @media(max-width:650px){.grid.cols-2{grid-template-columns:minmax(0,1fr)}.container{min-width:0}}
 </style><link rel="stylesheet" href="css/study-dock.css?v=1">
 <script defer src="js/study-dock.js?v=1"></script>
+<link rel="stylesheet" href="/way-pass.css?v=1214b">
+<script defer src="/way-pass.js?v=1214b"></script>
 </head>
 <body>
 <script src="data/problems.js"></script>
-<script src="js/common.js?v=display4"></script>
+<script src="js/common.js?v=1214b"></script>
 <script>CPLA.renderHeader('dashboard');</script>
 
 
@@ -84,7 +86,7 @@ html:not([data-theme="dark"]) .site-header .nav a.active{box-shadow:inset 0 -2px
 <main class="container">
  <section class="wx-dashboard">
    <div><small id="wx-dash-scope">내 풀이 기록</small><h1 id="wx-dash-title">학습현황</h1><p id="wx-dash-desc">과목별 진도, 정답률과 다시 풀 오답을 확인하세요.</p></div>
-   <a href="index.html#membership" id="wx-dash-buy" hidden>3개월 이용권 보기 →</a>
+   <a href="https://smartstore.naver.com/sub-note/products/13939535108" id="wx-dash-buy" hidden>1년 이용권 구매하기</a>
  </section>
  <div class="learning-charts">
    <section class="chart-box overview-plot" aria-labelledby="subjects-heading">
@@ -202,7 +204,7 @@ html:not([data-theme="dark"]) .site-header .nav a.active{box-shadow:inset 0 -2px
  document.getElementById('wx-dash-scope').textContent = demo ? '예시 데이터' : '유료 이용권 · 전 회차';
  document.getElementById('wx-dash-title').textContent = demo ? '학습현황 데모' : '내 학습현황';
  document.getElementById('wx-dash-desc').textContent = demo
-   ? '예시 풀이 기록으로 진도와 오답노트를 살펴보세요. 3개월 이용권으로 내 전 회차 학습현황을 볼 수 있습니다.'
+   ? '예시 풀이 기록으로 진도와 오답노트를 살펴보세요. 1년 이용권으로 내 전 회차 학습현황을 볼 수 있습니다.'
    : '내 풀이 기록으로 전 회차 진도, 정답률과 오답을 확인하세요.';
  document.getElementById('wx-dash-buy').hidden = !demo;
  document.getElementById('btn-reset-all').hidden = demo;

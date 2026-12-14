@@ -49,16 +49,18 @@ a.chip{text-decoration:none}
 </style>
 <link rel="stylesheet" href="css/study-dock.css?v=1">
 <script defer src="js/study-dock.js?v=1"></script>
+<link rel="stylesheet" href="/way-pass.css?v=1214b">
+<script defer src="/way-pass.js?v=1214b"></script>
 </head>
 <body>
-<script src="js/common.js"></script>
+<script src="js/common.js?v=1214b"></script>
 <script>CPLA.renderHeader('exam2');</script>
 
 <main class="container">
  <div class="hero" style="padding:30px 32px">
   <h1 style="font-size:26px">2차 논술 기출문제 (2013~2026)</h1>
   <p>제22회~제35회 공인노무사 2차 문제 원문을 과목·연도별로 보고, 출제기준과 핵심 키워드로 출제 경향을 확인하세요.</p>
-  <div class="badges"><span>필수 3과목 + 선택 3과목</span><span id="b-count">물음 단위 정리</span><span id="b-free">최근 1개년 무료 공개</span></div>
+  <div class="badges"><span>필수 3과목 + 선택 3과목</span><span id="b-count">물음 단위 정리</span><span id="b-free">무료 샘플</span></div>
  </div>
 
  <div class="e2-sum" id="e2-sum"></div>
@@ -76,7 +78,7 @@ a.chip{text-decoration:none}
 <script>
 (function(){
 const SUBJ = ['노동법','인사노무관리론','행정쟁송법','경영조직론','노동경제학','민사소송법'];
-const STORE = 'https://smartstore.naver.com/sub-note/products/13500101192';
+const STORE = 'https://smartstore.naver.com/sub-note/products/13939535108';
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FILL = '근로자 甲은 A회사에 입사하여 근무하던 중 사용자 乙로부터 일방적인 통보를 받았다. 이에 대하여 관련 법리와 판례에 근거하여 논하시오. 사실관계와 쟁점을 검토하고 그 정당성 여부를 설명하시오.';
 let DATA = null, groups = [], cur = { subj: '노동법', year: '', cat: '', type: '', kw: '' }, shown = 20;
@@ -120,7 +122,7 @@ function cardHtml(g){
     return `<div class="e2-q e2-lock">${head}<div class="e2-meta">${meta}</div>
       <div class="e2-blur" aria-hidden="true">${FILL} ${FILL}</div>
       <div class="e2-cta">${g.year}년 문제 원문·키워드는 <b>Premium 회원</b> 전용입니다.<br>
-       ${DATA.user?'':'<a class="ghost" href="login.html">로그인</a>'}<a href="${STORE}" target="_blank" rel="noopener">Premium 회원권 보기</a></div></div>`;
+       ${DATA.user?'':'<a class="ghost" href="login.html">로그인</a>'}<a href="${STORE}" target="_blank" rel="noopener">1년 이용권 구매하기</a></div></div>`;
   }
   const subs = g.subs.map(s=>`<div class="e2-sub"><div class="ask">${s.sub?'<b>'+esc(s.sub)+')</b> ':''}${esc(s.ask)} <span class="chip blue">${s.points}점</span></div>
      <div class="e2-meta"><span class="chip purple">${esc(s.category)}</span><span class="chip">${esc(s.type)}</span>${(s.keywords||[]).map(k=>'<a class="chip green'+(k===cur.kw?' hit':'')+'" href="exam2.html?kw='+encodeURIComponent(k)+'">#'+esc(k)+'</a>').join('')}</div></div>`).join('');

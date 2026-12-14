@@ -76,7 +76,7 @@ module.exports = function mountSeo(app, PROBLEMS, opt) {
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}">
 <meta property="og:image" content="${BASE}/images/icon-512.png"><meta property="og:locale" content="ko_KR">
-<style>${CSS}</style>${lds}</head><body>
+<style>${CSS}</style>${lds}<link rel="stylesheet" href="/way-pass.css?v=1214b"><script defer src="/way-pass.js?v=1214b"></script></head><body>
 <div class="top"><a href="/">${esc(EXAM)} ${esc(LEVEL)} 기출문제 풀이</a> · <a href="/q">연도별 기출·해설</a></div>
 <div class="wrap">${crumbHtml}${body}</div>
 <footer>${esc(EXAM)} ${esc(LEVEL)} 기출문제·해설 · 공식 정답은 한국산업인력공단 발표를 따릅니다.<br>사업자명: 더송도 | 사업자등록번호: 877-04-02518</footer>

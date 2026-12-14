@@ -1,0 +1,47 @@
+:root{color-scheme:light}
+.wx-passbar,.wx-passbar *,.wx-platform,.wx-platform *{box-sizing:border-box}
+.wx-passbar{position:sticky;inset:0 0 auto;z-index:88;width:100%;background:#f2f8ff;color:#13385c;border-bottom:1px solid #d2e2f2;font-family:Pretendard,'Noto Sans KR',system-ui,sans-serif}
+.wx-passbar-inner,.wx-pass-meta,.wx-pass-actions{display:flex;align-items:center;justify-content:center;gap:14px}
+.wx-passbar-inner{max-width:1340px;margin:0 auto;padding:8px 14px;justify-content:space-between}
+.wx-pass-meta{font-size:13px;line-height:1.38;letter-spacing:-.35px;text-align:left;word-break:keep-all}
+.wx-pass-meta strong{color:#10365a;font-size:14px;font-weight:800}
+.wx-pass-meta span{color:#375675}
+.wx-pass-actions{flex:none;gap:7px}
+.wx-pass-actions a,.wx-pass-actions a:visited{display:inline-flex;align-items:center;justify-content:center;padding:8px 11px;min-height:34px;border-radius:9px;background:#fff;border:1px solid #cadbe9;color:#124775;text-decoration:none;font-size:13px;font-weight:700;line-height:1.28;white-space:nowrap;letter-spacing:-.25px}
+.wx-pass-actions a.wx-go,.wx-pass-actions a.wx-go:visited{background:#086842;color:white;border-color:#086842}
+.wx-pass-actions a:hover{filter:brightness(.95)}
+.wx-pass-actions [hidden]{display:none}
+body:has(.wx-passbar)>.site-header,body:has(.wx-passbar)>header,body:has(.wx-passbar)>.law-header{top:var(--wx-pass-height,53px)}
+html:has(.wx-passbar){scroll-padding-top:calc(var(--wx-pass-height,53px) + 85px)}
+.wx-platform{width:100%;padding:0;margin:0 0 12px;border:none;min-width:0;color:#243950}
+.wx-platform legend{padding:0;margin:0 0 8px;font-size:14px;line-height:1.5;font-weight:750}
+.wx-platform legend small,.wx-buyer small{font-size:12px;color:#516579;font-weight:500}
+.wx-platform .wx-choice-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+body .wx-platform label.wx-choice,#membership .wx-platform label.wx-choice{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;gap:7px;cursor:pointer;margin:0;padding:12px 3px;background:white;color:#425364;border:1px solid #ced9e2;border-radius:11px;font:700 15px/1.35 Pretendard,system-ui,sans-serif}
+.wx-platform label.wx-choice input,#membership .wx-platform label.wx-choice input{width:16px;height:16px;margin:0;padding:0;appearance:auto;accent-color:#047348}
+.wx-platform label.wx-choice:has(input:checked),#membership .wx-platform label.wx-choice:has(input:checked){color:#005d39;border-color:#048451;background:#e9faf0;box-shadow:inset 0 0 0 1px #048451}
+.wx-platform label.wx-choice:last-child:has(input:checked),#membership .wx-platform label.wx-choice:last-child:has(input:checked){color:#553800;border-color:#c28b00;background:#fff6cb;box-shadow:inset 0 0 0 1px #c28b00}
+.wx-platform label.wx-choice:last-child input{accent-color:#895900!important}
+.wx-platform label.wx-choice:focus-within{outline:2px solid #346fb4;outline-offset:2px}
+.wx-buyer{background:#f6f9fc;padding:15px;margin:0 0 18px;border:1px solid #dde6f0;border-radius:14px}
+.wx-buyer>label{font-size:13px;font-weight:700;display:block;margin-bottom:5px}
+.wx-buyer>small{display:block;line-height:1.6;margin-top:7px;word-break:keep-all}
+.wx-buyer input.search{background:white;min-width:0;width:100%;font-size:14px;box-sizing:border-box}
+.wx-sample-note{margin:10px auto 12px;max-width:1140px;padding:12px 16px;background:#edf6ff;border-radius:10px;font-size:14px;line-height:1.5;color:#1a4971}
+.wx-sample-note a{color:#155695;text-decoration:underline}
+#membership .wx-request-form:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#membership .wx-request-form[hidden],#membership .wx-request-form label[hidden]{display:none!important}
+#membership .wx-member-actions [data-request-kind=purchase]{background:#ebf5ff;color:#134d7d;border-color:#bdd8f1}
+.hero-actions>.wx-buy{white-space:nowrap!important}
+@media(max-width:1060px){.wx-pass-meta{flex-direction:column;align-items:flex-start;gap:2px}.wx-pass-meta strong{font-size:13px}.wx-pass-meta span{font-size:12px}}
+@media(max-width:740px){
+ .wx-passbar-inner{display:grid;grid-template-columns:1fr;gap:5px;padding:6px 10px}
+ .wx-pass-meta{align-items:center;gap:0;text-align:center}
+ .wx-pass-meta strong{font-size:12px}.wx-pass-meta span{font-size:clamp(10px,2.9vw,12px)}
+ .wx-pass-actions{gap:6px}
+ .wx-pass-actions a,.wx-pass-actions a:visited{min-height:32px;padding:7px 10px;font-size:12px}
+ .hero-actions{flex-wrap:wrap!important;row-gap:8px!important}
+ .hero-actions>.wx-buy{font-size:12px!important;padding-inline:10px!important}
+ #signup-form .wx-buyer{padding:12px}
+}
+@media(max-width:380px){.wx-pass-actions a,.wx-pass-actions a:visited{padding:7px 6px;font-size:11px}.wx-passbar-inner{padding-inline:5px}.wx-pass-actions{gap:4px}}

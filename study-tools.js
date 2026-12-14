@@ -87,7 +87,7 @@
     const subjects = ['다른 과목 선택', 'subjects.html#subject-grid'];
     const login = ['로그인', 'login.html'];
     const signup = ['회원가입', 'signup.html'];
-    const membership = ['3개월 이용권 보기', 'index.html#membership'];
+    const membership = ['1년 이용권 구매하기', 'https://smartstore.naver.com/sub-note/products/13939535108'];
     const retry = ['다시 불러오기', location.pathname + location.search];
     const all = app.getProblems();
     function show(title, description, actions) {
@@ -115,8 +115,8 @@
       } catch { /* The current free year's link still works when the archive is unavailable. */ }
       if (archive?.some(entry => String(entry.year) === year)) {
         const message = guest
-          ? '최근 1개년은 가입 없이 풀 수 있어요. 이전 회차는 회원가입 후 3개월 이용권을 등록하면 열립니다. 이용권이 있다면 로그인해 주세요.'
-          : '현재 계정은 최근 1개년을 무료로 이용 중이에요. 이전 회차는 3개월 이용권을 등록하면 열립니다.';
+          ? '최근 1개년은 가입 없이 풀 수 있어요. 이전 회차는 회원가입 후 1년 이용권을 등록하면 열립니다. 이용권이 있다면 로그인해 주세요.'
+          : '현재 계정은 최근 1개년을 무료로 이용 중이에요. 이전 회차는 1년 이용권을 등록하면 열립니다.';
         return show(year + '년 기출은 이용권이 필요해요', message,
           guest ? [practice, login, signup, membership] : [practice, membership]);
       }
