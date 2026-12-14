@@ -62,9 +62,9 @@
     const a = node('a', 'kr-row');
     const params = new URLSearchParams({mode: 'keyword', keyword: item.name, subject: group.name});
     if (group.level) params.set('level', group.level);
-    a.href = item.playable ? 'exam.html?' + params : '/#membership';
+    a.href = 'exam.html?' + params;
     const name = node('span', 'kr-word', item.name);
-    if (!item.playable) name.append(node('small', 'kr-locked', '이용권'));
+    if (!item.playable) name.append(node('small', 'kr-locked', '과목 샘플'));
     const bar = node('span', 'kr-meter');
     bar.setAttribute('aria-hidden', 'true');
     const fill = node('span', 'kr-fill');

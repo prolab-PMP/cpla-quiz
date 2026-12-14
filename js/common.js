@@ -1,15 +1,7 @@
 /* ==== 공인노무사 문제풀이 공통 스크립트 ==== */
 (function(){
- // ---- 테마 (다크모드) — body 그리기 전에 적용 ----
- const THEME_KEY = "cpla_theme";
- // Light is the default; only a choice made with the current toggle enables dark mode.
- const THEME_CHOICE_KEY = THEME_KEY + ':choice-v2';
- let preferredTheme = 'light';
- try { preferredTheme = localStorage.getItem(THEME_CHOICE_KEY) === 'dark' ? 'dark' : 'light'; } catch(e){}
- if (preferredTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
- else document.documentElement.removeAttribute('data-theme');
- document.documentElement.style.colorScheme = preferredTheme;
- try { localStorage.setItem(THEME_KEY, preferredTheme); } catch(e){}
+ document.documentElement.removeAttribute('data-theme');
+ document.documentElement.style.colorScheme='light';
 
  // ---- 서비스 워커 등록 (PWA 오프라인 지원) ----
  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
@@ -283,7 +275,7 @@
 
  // ---- 네비 렌더 ----
  function renderHeader(active){
- const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
  const header = `
  <header class="site-header">
  <div class="inner">
@@ -303,14 +295,14 @@
  <div class="header-actions">
  <div id="auth-slot" style="display:flex;gap:6px;align-items:center"></div>
  <button class="icon-btn" id="cpla-help-btn" title="키보드 단축키 (?)" aria-label="키보드 단축키 도움말 열기">⌨</button>
- <button class="icon-btn" id="cpla-theme-btn" title="다크모드 토글 (Shift+D)" aria-label="다크모드 전환">${isDark?'':''}</button>
+
  </div>
  </div>
  </header>`;
  document.body.insertAdjacentHTML("afterbegin", header);
 
  // 이벤트 바인딩
- document.getElementById('cpla-theme-btn').onclick = CPLA.toggleTheme;
+
  document.getElementById('cpla-help-btn').onclick = CPLA.openShortcutHelp;
  // Auth 슬롯 자동 렌더
  renderAuthSlot();
@@ -319,21 +311,9 @@
  document.addEventListener('keydown', (e) => {
  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
  if (e.key === '?' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); CPLA.openShortcutHelp(); }
- else if ((e.key === 'D' || e.key === 'd') && e.shiftKey) { e.preventDefault(); CPLA.toggleTheme(); }
+
  else if (e.key === 'Escape') CPLA.closeShortcutHelp();
  });
- }
-
- // ---- 다크모드 토글 ----
- function toggleTheme(){
- const cur = document.documentElement.getAttribute('data-theme');
- const next = cur === 'dark' ? 'light' : 'dark';
- if (next === 'dark') document.documentElement.setAttribute('data-theme','dark');
- else document.documentElement.removeAttribute('data-theme');
- document.documentElement.style.colorScheme = next;
- try { localStorage.setItem(THEME_CHOICE_KEY, next); localStorage.setItem(THEME_KEY, next); } catch(e){}
- const btn = document.getElementById('cpla-theme-btn');
- if (btn) btn.textContent = next === 'dark' ? '' : '';
  }
 
  // ---- 키보드 단축키 도움말 ----
@@ -356,7 +336,7 @@
  <span class="keys"><kbd>Enter</kbd></span><span>채점하기</span>
  <span class="keys"><kbd>B</kbd></span><span>북마크 토글 (문제풀이 화면)</span>
  <span class="keys"><kbd>N</kbd></span><span>안 푼 문제로 점프 (문제풀이 화면)</span>
- <span class="keys"><kbd>Shift</kbd>+<kbd>D</kbd></span><span>다크모드 전환</span>
+
  <span class="keys"><kbd>?</kbd></span><span>이 도움말 창 열기</span>
  <span class="keys"><kbd>Esc</kbd></span><span>모달 닫기</span>
  </div>
@@ -450,7 +430,7 @@
  <a class="btn sm primary" href="signup.html">가입</a>`;
  } else {
  const badge = u.is_admin ? '<span class="chip purple">관리자</span>'
- : (u.isPremiumActive && !u.isTrial ? '<span class="chip green">Premium</span>' : '<span class="chip">무료</span>');
+ : (u.isPremiumActive ? (u.isTrial ? '<span class="chip green">체험 '+u.trialDaysRemaining+'일</span>' : '<span class="chip green">Premium</span>') : '<span class="chip">무료</span>');
  slot.innerHTML = `
  <span class="desc" style="font-size:12px;margin-right:4px">${u.email}</span>
  ${badge}
@@ -472,7 +452,7 @@
  getSortPref, setSortPref, sortProblems,
  fetchAccessControlled, renderAuthSlot,
  renderHeader, renderFooter,
- toggleTheme, openShortcutHelp, closeShortcutHelp, toast,
+ openShortcutHelp, closeShortcutHelp, toast,
  exportState, importState,
  toggleBookmark(key){
  const s = loadState();
